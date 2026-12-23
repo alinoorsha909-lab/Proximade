@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>proximade</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #141418;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #ef4444;
+      --accent-2: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #27272a;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.4px; }
+    .level-box { min-width: 180px; text-align: right; font-size: 0.85rem; }
+    .bar {
+      width: 100%;
+      height: 6px;
+      background: #27272a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .bar > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.3s ease;
+    }
+    main { max-width: 480px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      overflow: hidden;
+      padding: 12px;
+    }
+    .publish-row { display: flex; gap: 8px; }
+    input {
+      flex: 1;
+      background: #09090b;
+      color: var(--text);
+      border: 1px solid #3f3f46;
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #27272a; }
+    video { width: 100%; max-height: 70vh; border-radius: 12px; background: #000; object-fit: cover; }
+    .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .comments { margin-top: 10px; display: grid; gap: 6px; font-size: 0.9rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">proximade</div>
+    <div class="level-box">
+      <div id="levelText">Lv.1</div>
+      <div class="bar"><div id="levelBar"></div></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <form id="publishForm" class="publish-row">
+        <input id="videoUrlInput" type="url" placeholder="সরাসরি ভিডিও লিংক (.mp4)" required />
+        <button type="submit">পাবলিশ</button>
+      </form>
+    </section>
+    <section id="feed" style="display:grid;gap:14px;"></section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
