@@ -34,6 +34,7 @@ const watchedMarks = new Map();
 const commentedVideos = new Set();
 const followedCreators = new Set();
 const likeBusy = new Set();
+const followBusy = new Set();
 
 function computeLevel(points) {
   let lv = 1;
@@ -151,35 +152,67 @@ function listenFeed() {
       followBtn.className = "secondary";
       followBtn.textContent = "ফলো";
 
-      if (currentUser && currentUser.uid !== data.authorId) {
-        const followDocId = `${currentUser.uid}_${data.authorId}`;
-        getDoc(doc(db, "follows", followDocId)).then((fSnap) => {
+      const creatorRef = doc(db, "users", data.authorId);
+      const followDocId = currentUser ? `${currentUser.uid}_${data.authorId}` : null;
+      const fRef = followDocId ? doc(db, "follows", followDocId) : null;
+
+      if (currentUser && currentUser.uid === data.authorId) {
+        followBtn.disabled = true;
+        followBtn.textContent = "নিজের ভিডিও";
+      } else if (fRef) {
+        getDoc(fRef).then((fSnap) => {
           if (fSnap.exists()) {
             followBtn.textContent = "ফলোয়িং";
+            followBtn.classList.add("active");
             followedCreators.add(data.authorId);
           }
         }).catch(() => {});
       }
 
       followBtn.addEventListener("click", async () => {
-        if (!currentUser || currentUser.uid === data.authorId) return;
-        const followDocId = `${currentUser.uid}_${data.authorId}`;
-        const fRef = doc(db, "follows", followDocId);
-        const fSnap = await getDoc(fRef);
-        if (fSnap.exists()) {
-          await deleteDoc(fRef);
-          followBtn.textContent = "ফলো";
-        } else {
-          await setDoc(fRef, {
-            followerId: currentUser.uid,
-            followingId: data.authorId,
-            createdAt: serverTimestamp()
-          });
-          followBtn.textContent = "ফলোয়িং";
-          if (!followedCreators.has(data.authorId)) {
-            followedCreators.add(data.authorId);
-            await grantHiddenPoints(SECRET_REWARDS.firstFollow);
+        if (!currentUser || !fRef || currentUser.uid === data.authorId) return;
+        const lockKey = `${currentUser.uid}_${data.authorId}`;
+        if (followBusy.has(lockKey)) return;
+        followBusy.add(lockKey);
+        followBtn.disabled = true;
+
+        try {
+          const fSnap = await getDoc(fRef);
+          if (fSnap.exists()) {
+            await deleteDoc(fRef);
+
+            const cSnap = await getDoc(creatorRef);
+            const latestCount = cSnap.exists() ? Math.max(0, Number(cSnap.data().followersCount) || 0) : 0;
+            await setDoc(creatorRef, {
+              followersCount: Math.max(0, latestCount - 1),
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+
+            followBtn.textContent = "ফলো";
+            followBtn.classList.remove("active");
+          } else {
+            await setDoc(fRef, {
+              followerId: currentUser.uid,
+              followingId: data.authorId,
+              createdAt: serverTimestamp()
+            });
+
+            await setDoc(creatorRef, {
+              followersCount: increment(1),
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+
+            followBtn.textContent = "ফলোয়িং";
+            followBtn.classList.add("active");
+
+            if (!followedCreators.has(data.authorId)) {
+              followedCreators.add(data.authorId);
+              await grantHiddenPoints(SECRET_REWARDS.firstFollow);
+            }
           }
+        } finally {
+          followBusy.delete(lockKey);
+          followBtn.disabled = false;
         }
       });
       meta.appendChild(followBtn);
