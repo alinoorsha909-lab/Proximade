@@ -33,6 +33,7 @@ let currentUser = null;
 const watchedMarks = new Map();
 const commentedVideos = new Set();
 const followedCreators = new Set();
+const likeBusy = new Set();
 
 function computeLevel(points) {
   let lv = 1;
@@ -149,6 +150,17 @@ function listenFeed() {
       const followBtn = document.createElement("button");
       followBtn.className = "secondary";
       followBtn.textContent = "ফলো";
+
+      if (currentUser && currentUser.uid !== data.authorId) {
+        const followDocId = `${currentUser.uid}_${data.authorId}`;
+        getDoc(doc(db, "follows", followDocId)).then((fSnap) => {
+          if (fSnap.exists()) {
+            followBtn.textContent = "ফলোয়িং";
+            followedCreators.add(data.authorId);
+          }
+        }).catch(() => {});
+      }
+
       followBtn.addEventListener("click", async () => {
         if (!currentUser || currentUser.uid === data.authorId) return;
         const followDocId = `${currentUser.uid}_${data.authorId}`;
@@ -177,15 +189,69 @@ function listenFeed() {
 
       const likeBtn = document.createElement("button");
       likeBtn.className = "secondary";
-      likeBtn.textContent = `লাইক (${data.likesCount || 0})`;
+      let isLiked = false;
+      let currentLikesCount = Math.max(0, Number(data.likesCount) || 0);
+      likeBtn.textContent = `লাইক (${currentLikesCount})`;
+
+      const engRef = currentUser ? doc(db, "videos", vid, "engagements", currentUser.uid) : null;
+      if (engRef) {
+        getDoc(engRef).then((engSnap) => {
+          if (engSnap.exists() && engSnap.data().liked === true) {
+            isLiked = true;
+            likeBtn.classList.add("active");
+            likeBtn.textContent = `লাইক করা হয়েছে (${currentLikesCount})`;
+          }
+        }).catch(() => {});
+      }
+
       likeBtn.addEventListener("click", async () => {
-        if (!currentUser) return;
-        await setDoc(doc(db, "videos", vid, "engagements", currentUser.uid), {
-          userId: currentUser.uid,
-          liked: true,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        await setDoc(doc(db, "videos", vid), { likesCount: increment(1) }, { merge: true });
+        if (!currentUser || !engRef) return;
+        const lockKey = `${vid}_${currentUser.uid}`;
+        if (likeBusy.has(lockKey)) return;
+        likeBusy.add(lockKey);
+        likeBtn.disabled = true;
+
+        try {
+          const videoRef = doc(db, "videos", vid);
+          const engSnap = await getDoc(engRef);
+          const alreadyLiked = engSnap.exists() && engSnap.data().liked === true;
+
+          if (alreadyLiked) {
+            await setDoc(engRef, {
+              userId: currentUser.uid,
+              liked: false,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+
+            const vSnap = await getDoc(videoRef);
+            const latestCount = vSnap.exists() ? Math.max(0, Number(vSnap.data().likesCount) || 0) : currentLikesCount;
+            const nextCount = Math.max(0, latestCount - 1);
+            await setDoc(videoRef, { likesCount: nextCount }, { merge: true });
+
+            isLiked = false;
+            currentLikesCount = nextCount;
+            likeBtn.classList.remove("active");
+            likeBtn.textContent = `লাইক (${currentLikesCount})`;
+          } else {
+            await setDoc(engRef, {
+              userId: currentUser.uid,
+              liked: true,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+
+            await setDoc(videoRef, {
+              likesCount: increment(1)
+            }, { merge: true });
+
+            isLiked = true;
+            currentLikesCount += 1;
+            likeBtn.classList.add("active");
+            likeBtn.textContent = `লাইক করা হয়েছে (${currentLikesCount})`;
+          }
+        } finally {
+          likeBusy.delete(lockKey);
+          likeBtn.disabled = false;
+        }
       });
 
       const shareBtn = document.createElement("button");
