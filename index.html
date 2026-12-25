@@ -6,101 +6,885 @@
   <title>proximade</title>
   <style>
     :root {
-      --bg: #09090b;
-      --surface: #141418;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
-      --accent: #ef4444;
-      --accent-2: #a855f7;
+      --bg: #09090c;
+      --surface: #141419;
+      --surface-2: #1c1c24;
+      --border: #2c2c38;
+      --text: #ffffff;
+      --muted: #a1a1b0;
+      --accent: #e11d48;
+      --accent-2: #ff4d5a;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+    html, body {
+      height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow: hidden;
     }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
+
+    .app {
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+      border-left: 1px solid #16161d;
+      border-right: 1px solid #16161d;
+    }
+
+    /* Top Header */
+    .topbar {
+      height: 54px;
+      padding: 0 14px;
+      display: flex;
       align-items: center;
-      padding: 12px 16px;
-      background: rgba(9, 9, 11, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid #27272a;
+      justify-content: space-between;
+      background: rgba(9, 9, 12, 0.92);
+      border-bottom: 1px solid #1d1d26;
+      z-index: 20;
+      flex-shrink: 0;
     }
-    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.4px; }
-    .level-box { min-width: 180px; text-align: right; font-size: 0.85rem; }
-    .bar {
-      width: 100%;
-      height: 6px;
-      background: #27272a;
-      border-radius: 999px;
+    .brand { font-weight: 800; font-size: 19px; letter-spacing: 0.3px; }
+    .feed-tabs { display: flex; gap: 16px; font-size: 14px; font-weight: 700; }
+    .feed-tab {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      padding: 6px 2px; position: relative;
+    }
+    .feed-tab.active { color: #fff; }
+    .feed-tab.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -2px;
+      height: 2px; background: var(--accent-2); border-radius: 2px;
+    }
+    .pill-btn {
+      background: var(--surface-2); color: #fff; border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+    }
+
+    /* Views */
+    .views {
+      flex: 1;
       overflow: hidden;
-      margin-top: 4px;
+      position: relative;
     }
-    .bar > div {
+    .view {
+      display: none;
       height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      transition: width 0.3s ease;
+      overflow-y: auto;
+      padding-bottom: 24px;
     }
-    main { max-width: 480px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
-    .card {
-      background: var(--surface);
-      border: 1px solid #27272a;
-      border-radius: 16px;
-      overflow: hidden;
+    .view.active { display: block; }
+
+    /* Feed View */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
       padding: 12px;
     }
-    .publish-row { display: flex; gap: 8px; }
-    input {
-      flex: 1;
-      background: #09090b;
-      color: var(--text);
-      border: 1px solid #3f3f46;
-      border-radius: 10px;
-      padding: 10px 12px;
-      outline: none;
+    .video-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
     }
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 600;
+    .video-stage {
+      position: relative;
+      background: #000;
+      aspect-ratio: 9 / 14;
+      max-height: 68dvh;
+      width: 100%;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .rail {
+      position: absolute;
+      right: 10px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      z-index: 5;
+    }
+    .rail-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(15, 15, 20, 0.78);
+      color: #fff; font-size: 17px; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .rail-btn.active { background: var(--accent); border-color: var(--accent-2); }
+    .rail-count { font-size: 11px; color: #fff; text-align: center; margin-top: -8px; font-weight: 600; }
+
+    .video-meta {
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .creator-info { display: flex; flex-direction: column; gap: 3px; }
+    .creator-handle { font-weight: 700; font-size: 14px; }
+    .video-url-sub { font-size: 12px; color: var(--muted); word-break: break-all; }
+
+    .follow-btn {
+      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface-2); color: #fff; cursor: pointer;
+      white-space: nowrap;
+    }
+    .follow-btn.following {
+      background: #dc2626; border-color: #ef4444; color: #fff;
+    }
+
+    /* Publish Box */
+    .publish-card {
+      margin: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+    .publish-card input {
+      flex: 1; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0d0d12; color: #fff; font-size: 13px;
+    }
+    .primary-btn {
+      padding: 10px 14px; border-radius: 10px; border: none;
+      background: var(--accent); color: #fff; font-weight: 700; cursor: pointer;
+    }
+
+    /* Profile View */
+    .profile-wrap { padding: 20px 14px; text-align: center; }
+    .avatar {
+      width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 10px;
+      border: 2px solid var(--accent-2); object-fit: cover; background: var(--surface-2);
+      display: grid; place-items: center; font-size: 32px;
+    }
+    .handle { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      max-width: 360px; margin: 0 auto 14px;
+    }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 6px;
+    }
+    .stat-num { font-size: 16px; font-weight: 800; }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .edit-btn {
+      padding: 9px 22px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: #fff; font-weight: 700; cursor: pointer;
+    }
+
+    /* Level Box (replaces old 2 lines under Edit Profile) */
+    .level-box {
+      width: 100%; max-width: 360px; margin: 12px auto 16px;
+      padding: 11px 13px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border); text-align: left;
+    }
+    .level-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; font-weight: 700; margin-bottom: 8px;
+    }
+    #levelPointsText { color: var(--accent-2); font-size: 12px; }
+    .level-track {
+      height: 8px; border-radius: 999px; background: #262632; overflow: hidden;
+    }
+    .level-fill {
+      height: 100%; width: 50%; border-radius: 999px;
+      background: linear-gradient(90deg, #dc2626, #ff4d5a);
+      transition: width 0.3s ease;
+    }
+
+    .profile-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .p-tab {
+      background: none; border: none; color: var(--muted); padding: 10px 4px;
+      font-size: 12px; font-weight: 700; cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .p-tab.active { color: #fff; border-bottom-color: var(--accent-2); }
+
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .grid-tile {
+      aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden;
+      background: linear-gradient(145deg, #9f1239, #0f766e);
+      display: grid; place-items: center; position: relative; font-size: 22px;
+    }
+    .grid-tile video { object-fit: cover; }
+
+    /* Discover & Inbox */
+    .section-pad { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .box-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; font-size: 13px; color: var(--muted);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      height: 60px; display: grid; grid-template-columns: repeat(5, 1fr);
+      align-items: center; background: #0c0c10; border-top: 1px solid #1f1f29;
+      flex-shrink: 0; z-index: 20;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10px; cursor: pointer;
+    }
+    .nav-btn.active { color: #fff; font-weight: 700; }
+    .plus-btn {
+      width: 46px; height: 32px; margin: 0 auto; border-radius: 9px;
+      border: none; background: #fff; color: #09090c; font-size: 20px; font-weight: 900;
       cursor: pointer;
     }
-    button.secondary { background: #27272a; }
-    video { width: 100%; max-height: 70vh; border-radius: 12px; background: #000; object-fit: cover; }
-    .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
-    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .comments { margin-top: 10px; display: grid; gap: 6px; font-size: 0.9rem; color: var(--muted); }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 360px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal-option {
+      padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: #fff; text-align: left; cursor: pointer; font-size: 14px;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%);
+      background: #181820; color: #fff; border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; z-index: 1000;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">proximade</div>
-    <div class="level-box">
-      <div id="levelText">Lv.1</div>
-      <div class="bar"><div id="levelBar"></div></div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">proximade</div>
+      <div class="feed-tabs">
+        <button class="feed-tab" id="tabFollowing" type="button">Following</button>
+        <button class="feed-tab active" id="tabForYou" type="button">For You</button>
+      </div>
+      <button class="pill-btn" id="langBtn" type="button">BN</button>
+    </header>
+
+    <main class="views">
+      <!-- Home / Feed -->
+      <section class="view active" id="viewHome">
+        <form class="publish-card" id="publishForm">
+          <input type="url" id="videoUrlInput" placeholder="সরাসরি ভিডিও লিংক (.mp4)..." required />
+          <button class="primary-btn" type="submit">পাবলিশ</button>
+        </form>
+        <div class="feed-list" id="feed"></div>
+      </section>
+
+      <!-- Discover -->
+      <section class="view" id="viewDiscover">
+        <div class="section-pad">
+          <input class="publish-card" style="margin:0; width:100%;" id="searchInput" placeholder="ক্রিয়েটর বা লিংক খুঁজুন..." />
+          <div id="discoverResults" class="grid-3"></div>
+        </div>
+      </section>
+
+      <!-- Inbox -->
+      <section class="view" id="viewInbox">
+        <div class="section-pad" id="inboxList">
+          <div class="box-card">আপনার লেভেল, ফলো, লাইক ও শেয়ার অ্যাক্টিভিটি এখানে দেখাবে।</div>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section class="view" id="viewProfile">
+        <div class="profile-wrap">
+          <div class="avatar" id="profileAvatar">★</div>
+          <div class="handle" id="profileHandle">@creator</div>
+
+          <div class="stats">
+            <div class="stat-box">
+              <div class="stat-num" id="statFollowing">0</div>
+              <div class="stat-label">Following</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statFollowers">0</div>
+              <div class="stat-label">Followers</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statLikes">0</div>
+              <div class="stat-label">Likes</div>
+            </div>
+          </div>
+
+          <button class="edit-btn" id="editProfileBtn" type="button">Edit Profile</button>
+
+          <div class="level-box" id="profileLevelBox">
+            <div class="level-top">
+              <span id="levelText">Lv.1 · Lv.2-এ আর 100</span>
+              <span id="levelPointsText">100 XP</span>
+            </div>
+            <div class="level-track">
+              <div class="level-fill" id="levelBar"></div>
+            </div>
+          </div>
+
+          <div class="profile-tabs">
+            <button class="p-tab active" data-ptab="videos" type="button">Videos</button>
+            <button class="p-tab" data-ptab="liked" type="button">Liked</button>
+            <button class="p-tab" data-ptab="saved" type="button">Saved</button>
+            <button class="p-tab" data-ptab="reposts" type="button">Reposts</button>
+          </div>
+
+          <div class="grid-3" id="profileGrid"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-view="viewHome" type="button">🏠<span>Home</span></button>
+      <button class="nav-btn" data-view="viewDiscover" type="button">🔍<span>Discover</span></button>
+      <button class="plus-btn" id="quickPublishBtn" type="button">+</button>
+      <button class="nav-btn" data-view="viewInbox" type="button">💬<span>Inbox</span></button>
+      <button class="nav-btn" data-view="viewProfile" type="button">👤<span>Profile</span></button>
+    </nav>
+  </div>
+
+  <!-- Share Modal -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal-card">
+      <div style="font-weight:800; font-size:15px;">কোথায় শেয়ার করবেন? (+5 পয়েন্ট)</div>
+      <button class="modal-option" data-channel="profile" type="button">নিজের প্রোফাইলে শেয়ার</button>
+      <button class="modal-option" data-channel="whatsapp" type="button">WhatsApp</button>
+      <button class="modal-option" data-channel="facebook" type="button">Facebook</button>
+      <button class="modal-option" data-channel="messenger" type="button">Messenger</button>
+      <button class="primary-btn" id="closeShareModal" type="button">বাতিল</button>
     </div>
-  </header>
+  </div>
 
-  <main>
-    <section class="card">
-      <form id="publishForm" class="publish-row">
-        <input id="videoUrlInput" type="url" placeholder="সরাসরি ভিডিও লিংক (.mp4)" required />
-        <button type="submit">পাবলিশ</button>
-      </form>
-    </section>
-    <section id="feed" style="display:grid;gap:14px;"></section>
-  </main>
+  <div class="toast" id="toast"></div>
 
-  <script type="module" src="./app.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, addDoc, deleteDoc, getDoc, getDocs,
+      onSnapshot, query, orderBy, where, serverTimestamp, increment
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBTRW-oesv1Mz0HRhrmvffBEvStEGARAVQ",
+      authDomain: "proximade.firebaseapp.com",
+      projectId: "proximade",
+      storageBucket: "proximade.firebasestorage.app",
+      messagingSenderId: "360691738000",
+      appId: "1:360691738000:web:3f8808082107f9adc53f15",
+      measurementId: "G-GYDNJCXXEV"
+    };
+
+    const LEVEL_TARGETS = [100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200];
+    const INITIAL_WELCOME_POINTS = 100;
+    const SECRET_REWARDS = {
+      publish: 2,
+      firstComment: 2,
+      share: 5,
+      firstFollow: 3,
+      watch20: 4,
+      watch40: 8
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let feedMode = "foryou";
+    let profileTab = "videos";
+    let allVideos = [];
+    let followingSet = new Set();
+    let sharedSet = new Set();
+    let likedSet = new Set();
+    let savedSet = new Set();
+    let pendingSharePayload = null;
+
+    const watchedMarks = new Map();
+    const commentedVideos = new Set();
+    const followedCreators = new Set();
+    const likeBusy = new Set();
+    const followBusy = new Set();
+    const shareBusy = new Set();
+
+    const toastEl = document.getElementById("toast");
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function computeLevel(points) {
+      let lv = 1;
+      for (let i = 0; i < LEVEL_TARGETS.length; i++) {
+        if (points >= LEVEL_TARGETS[i]) lv = i + 1;
+      }
+      return Math.min(lv, 10);
+    }
+
+    function renderLevelUI(points = INITIAL_WELCOME_POINTS) {
+      const safePoints = Math.max(INITIAL_WELCOME_POINTS, Number(points) || 0);
+      const lv = computeLevel(safePoints);
+      const levelText = document.getElementById("levelText");
+      const levelBar = document.getElementById("levelBar");
+      const levelPointsText = document.getElementById("levelPointsText");
+
+      if (levelPointsText) levelPointsText.textContent = `${safePoints} XP`;
+      if (!levelText || !levelBar) return;
+
+      if (lv >= 10) {
+        levelText.textContent = "Lv.10 · সর্বোচ্চ লেভেল";
+        levelBar.style.width = "100%";
+        return;
+      }
+      const nextTarget = Math.max(LEVEL_TARGETS[lv] || safePoints * 2, safePoints * 2);
+      const remaining = Math.max(0, nextTarget - safePoints);
+      const pct = Math.max(0, Math.min(100, (safePoints / nextTarget) * 100));
+
+      levelText.textContent = `Lv.${lv} · Lv.${lv + 1}-এ আর ${remaining}`;
+      levelBar.style.width = `${pct}%`;
+    }
+
+    async function ensureWelcomeAccount(uid) {
+      const userRef = doc(db, "users", uid);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        await setDoc(userRef, {
+          points: INITIAL_WELCOME_POINTS,
+          followersCount: 0,
+          welcomeBonusGranted: true,
+          createdAt: serverTimestamp(),
+          lastActiveAt: serverTimestamp()
+        }, { merge: true });
+        return INITIAL_WELCOME_POINTS;
+      }
+      const data = snap.data();
+      const pts = Number(data.points) || 0;
+      if (!data.welcomeBonusGranted && pts < INITIAL_WELCOME_POINTS) {
+        await setDoc(userRef, {
+          points: INITIAL_WELCOME_POINTS,
+          followersCount: Math.max(0, Number(data.followersCount) || 0),
+          welcomeBonusGranted: true,
+          lastActiveAt: serverTimestamp()
+        }, { merge: true });
+        return INITIAL_WELCOME_POINTS;
+      }
+      await setDoc(userRef, { lastActiveAt: serverTimestamp() }, { merge: true });
+      return pts;
+    }
+
+    async function grantHiddenPoints(delta) {
+      if (!currentUser || !delta) return;
+      await setDoc(doc(db, "users", currentUser.uid), {
+        points: increment(delta),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
+    function watchUser(uid) {
+      onSnapshot(doc(db, "users", uid), (snap) => {
+        const d = snap.exists() ? snap.data() : {};
+        renderLevelUI(Number(d.points) || INITIAL_WELCOME_POINTS);
+        document.getElementById("statFollowers").textContent = Math.max(0, Number(d.followersCount) || 0);
+        if (d.handle) document.getElementById("profileHandle").textContent = d.handle;
+      });
+
+      onSnapshot(query(collection(db, "follows"), where("followerId", "==", uid)), (snap) => {
+        followingSet = new Set();
+        snap.forEach((docSnap) => followingSet.add(docSnap.data().followingId));
+        document.getElementById("statFollowing").textContent = followingSet.size;
+        renderFeed();
+      });
+    }
+
+    async function loadUserEngagements(uid) {
+      likedSet = new Set();
+      savedSet = new Set();
+      sharedSet = new Set();
+      let totalLikes = 0;
+
+      for (const v of allVideos) {
+        if (v.authorId === uid) totalLikes += Math.max(0, Number(v.likesCount) || 0);
+        const engSnap = await getDoc(doc(db, "videos", v.id, "engagements", uid)).catch(() => null);
+        if (engSnap && engSnap.exists()) {
+          const e = engSnap.data();
+          if (e.liked) likedSet.add(v.id);
+          if (e.saved) savedSet.add(v.id);
+          if (e.shared) sharedSet.add(v.id);
+        }
+      }
+      document.getElementById("statLikes").textContent = totalLikes;
+      renderProfileGrid();
+    }
+
+    async function renderProfileGrid() {
+      const grid = document.getElementById("profileGrid");
+      grid.innerHTML = "";
+      if (!currentUser) return;
+
+      let items = [];
+      if (profileTab === "videos") {
+        items = allVideos.filter((v) => v.authorId === currentUser.uid);
+      } else if (profileTab === "liked") {
+        items = allVideos.filter((v) => likedSet.has(v.id));
+      } else if (profileTab === "saved") {
+        items = allVideos.filter((v) => savedSet.has(v.id));
+      } else if (profileTab === "reposts") {
+        const repSnap = await getDocs(collection(db, "users", currentUser.uid, "reposts")).catch(() => null);
+        const repIds = new Set();
+        repSnap?.forEach((d) => repIds.add(d.id));
+        items = allVideos.filter((v) => repIds.has(v.id));
+      }
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="box-card" style="grid-column:1/-1;">কোনো ভিডিও নেই।</div>`;
+        return;
+      }
+
+      items.forEach((v) => {
+        const tile = document.createElement("div");
+        tile.className = "grid-tile";
+        tile.innerHTML = `<video src="${v.videoUrl}" muted playsinline preload="metadata"></video>`;
+        tile.addEventListener("click", () => {
+          switchView("viewHome");
+          showToast("ভিডিও ফিডে খোলা হয়েছে");
+        });
+        grid.appendChild(tile);
+      });
+    }
+
+    function renderFeed() {
+      const feedEl = document.getElementById("feed");
+      feedEl.innerHTML = "";
+
+      const list = feedMode === "following"
+        ? allVideos.filter((v) => followingSet.has(v.authorId))
+        : allVideos;
+
+      if (!list.length) {
+        feedEl.innerHTML = `<div class="box-card">${feedMode === "following" ? "আপনি এখনো কাউকে ফলো করেননি।" : "কোনো ভিডিও নেই।"}</div>`;
+        return;
+      }
+
+      list.forEach((data) => {
+        const vid = data.id;
+        const card = document.createElement("article");
+        card.className = "video-card";
+
+        const stage = document.createElement("div");
+        stage.className = "video-stage";
+
+        const video = document.createElement("video");
+        video.src = data.videoUrl;
+        video.controls = true;
+        video.playsInline = true;
+
+        let maxSec = 0;
+        const watchKey = currentUser ? `${vid}_${currentUser.uid}` : null;
+        const engRef = currentUser ? doc(db, "videos", vid, "engagements", currentUser.uid) : null;
+
+        video.addEventListener("timeupdate", async () => {
+          if (!currentUser || !engRef || !watchKey || video.currentTime <= maxSec) return;
+          maxSec = video.currentTime;
+          const mark = watchedMarks.get(watchKey) || { w20: false, w40: false };
+
+          if (maxSec >= 20 && !mark.w20) {
+            mark.w20 = true;
+            watchedMarks.set(watchKey, mark);
+            await setDoc(engRef, { userId: currentUser.uid, watch20: true, updatedAt: serverTimestamp() }, { merge: true });
+            await grantHiddenPoints(SECRET_REWARDS.watch20);
+          }
+          if (maxSec >= 40 && !mark.w40) {
+            mark.w40 = true;
+            watchedMarks.set(watchKey, mark);
+            await setDoc(engRef, { userId: currentUser.uid, watch40: true, updatedAt: serverTimestamp() }, { merge: true });
+            await grantHiddenPoints(SECRET_REWARDS.watch40);
+          }
+        });
+
+        const rail = document.createElement("div");
+        rail.className = "rail";
+
+        const likeBtn = document.createElement("button");
+        likeBtn.className = `rail-btn ${likedSet.has(vid) ? "active" : ""}`;
+        likeBtn.textContent = "♥";
+        const likeCount = document.createElement("div");
+        likeCount.className = "rail-count";
+        likeCount.textContent = Math.max(0, Number(data.likesCount) || 0);
+
+        likeBtn.addEventListener("click", async () => {
+          if (!currentUser || !engRef) return;
+          const key = `${vid}_${currentUser.uid}`;
+          if (likeBusy.has(key)) return;
+          likeBusy.add(key);
+          try {
+            const videoRef = doc(db, "videos", vid);
+            const snap = await getDoc(engRef);
+            const isLiked = snap.exists() && snap.data().liked === true;
+            if (isLiked) {
+              await setDoc(engRef, { userId: currentUser.uid, liked: false, updatedAt: serverTimestamp() }, { merge: true });
+              const vSnap = await getDoc(videoRef);
+              const next = Math.max(0, (Number(vSnap.data()?.likesCount) || 0) - 1);
+              await setDoc(videoRef, { likesCount: next }, { merge: true });
+              likedSet.delete(vid);
+            } else {
+              await setDoc(engRef, { userId: currentUser.uid, liked: true, updatedAt: serverTimestamp() }, { merge: true });
+              await setDoc(videoRef, { likesCount: increment(1) }, { merge: true });
+              likedSet.add(vid);
+            }
+          } finally {
+            likeBusy.delete(key);
+          }
+        });
+
+        const saveBtn = document.createElement("button");
+        saveBtn.className = `rail-btn ${savedSet.has(vid) ? "active" : ""}`;
+        saveBtn.textContent = "🔖";
+        saveBtn.addEventListener("click", async () => {
+          if (!currentUser || !engRef) return;
+          const next = !savedSet.has(vid);
+          await setDoc(engRef, { userId: currentUser.uid, saved: next, updatedAt: serverTimestamp() }, { merge: true });
+          if (next) savedSet.add(vid); else savedSet.delete(vid);
+          saveBtn.classList.toggle("active", next);
+          showToast(next ? "Saved" : "Removed from Saved");
+        });
+
+        const shareBtn = document.createElement("button");
+        const isShared = sharedSet.has(vid);
+        shareBtn.className = `rail-btn ${isShared ? "active" : ""}`;
+        shareBtn.textContent = isShared ? "✓" : "⤴";
+        shareBtn.disabled = isShared;
+        const shareCount = document.createElement("div");
+        shareCount.className = "rail-count";
+        shareCount.textContent = Math.max(0, Number(data.sharesCount) || 0);
+
+        shareBtn.addEventListener("click", () => {
+          if (!currentUser || sharedSet.has(vid)) return;
+          pendingSharePayload = { vid, videoUrl: data.videoUrl, shareBtn, shareCount };
+          document.getElementById("shareModal").classList.add("open");
+        });
+
+        rail.append(likeBtn, likeCount, saveBtn, shareBtn, shareCount);
+        stage.append(video, rail);
+
+        const meta = document.createElement("div");
+        meta.className = "video-meta";
+        meta.innerHTML = `
+          <div class="creator-info">
+            <div class="creator-handle">@${data.authorId.slice(0, 8)}</div>
+            <div class="video-url-sub">${data.videoUrl}</div>
+          </div>
+        `;
+
+        const followBtn = document.createElement("button");
+        followBtn.className = "follow-btn";
+        const creatorRef = doc(db, "users", data.authorId);
+
+        if (currentUser && currentUser.uid === data.authorId) {
+          followBtn.disabled = true;
+          followBtn.textContent = "নিজের ভিডিও";
+        } else {
+          const isFollowing = followingSet.has(data.authorId);
+          followBtn.classList.toggle("following", isFollowing);
+          followBtn.textContent = isFollowing ? "ফলোয়িং · আনফলো" : "ফলো";
+
+          followBtn.addEventListener("click", async () => {
+            if (!currentUser) return;
+            const key = `${currentUser.uid}_${data.authorId}`;
+            if (followBusy.has(key)) return;
+            followBusy.add(key);
+            followBtn.disabled = true;
+            try {
+              const fRef = doc(db, "follows", key);
+              const fSnap = await getDoc(fRef);
+              if (fSnap.exists()) {
+                await deleteDoc(fRef);
+                const cSnap = await getDoc(creatorRef);
+                const next = Math.max(0, (Number(cSnap.data()?.followersCount) || 0) - 1);
+                await setDoc(creatorRef, { followersCount: next, updatedAt: serverTimestamp() }, { merge: true });
+              } else {
+                await setDoc(fRef, { followerId: currentUser.uid, followingId: data.authorId, createdAt: serverTimestamp() });
+                await setDoc(creatorRef, { followersCount: increment(1), updatedAt: serverTimestamp() }, { merge: true });
+                if (!followedCreators.has(data.authorId)) {
+                  followedCreators.add(data.authorId);
+                  await grantHiddenPoints(SECRET_REWARDS.firstFollow);
+                }
+              }
+            } finally {
+              followBusy.delete(key);
+              followBtn.disabled = false;
+            }
+          });
+        }
+
+        meta.appendChild(followBtn);
+        card.append(stage, meta);
+        feedEl.appendChild(card);
+      });
+    }
+
+    // Share Modal Events
+    document.getElementById("closeShareModal").addEventListener("click", () => {
+      pendingSharePayload = null;
+      document.getElementById("shareModal").classList.remove("open");
+    });
+
+    document.querySelectorAll(".modal-option").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const channel = btn.dataset.channel;
+        const payload = pendingSharePayload;
+        document.getElementById("shareModal").classList.remove("open");
+        if (!payload || !currentUser) return;
+
+        const key = `${payload.vid}_${currentUser.uid}`;
+        if (shareBusy.has(key) || sharedSet.has(payload.vid)) return;
+        shareBusy.add(key);
+        payload.shareBtn.disabled = true;
+
+        try {
+          const engRef = doc(db, "videos", payload.vid, "engagements", currentUser.uid);
+          const snap = await getDoc(engRef);
+          if (snap.exists() && snap.data().shared === true) {
+            sharedSet.add(payload.vid);
+            return;
+          }
+
+          const encodedUrl = encodeURIComponent(payload.videoUrl);
+          const encodedText = encodeURIComponent(`Proximade ভিডিও দেখুন: ${payload.videoUrl}`);
+
+          if (channel === "profile") {
+            await setDoc(doc(db, "users", currentUser.uid, "reposts", payload.vid), {
+              videoId: payload.vid, videoUrl: payload.videoUrl, sharedAt: serverTimestamp()
+            }, { merge: true });
+          } else {
+            navigator.clipboard?.writeText(payload.videoUrl).catch(() => {});
+            const links = {
+              whatsapp: `https://wa.me/?text=${encodedText}`,
+              facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+              messenger: `https://www.facebook.com/dialog/send?link=${encodedUrl}&app_id=360691738000&redirect_uri=${encodedUrl}`
+            };
+            window.open(links[channel], "_blank", "noopener,noreferrer");
+          }
+
+          await setDoc(engRef, {
+            userId: currentUser.uid, shared: true, sharedChannel: channel,
+            sharedAt: serverTimestamp(), updatedAt: serverTimestamp()
+          }, { merge: true });
+          await setDoc(doc(db, "videos", payload.vid), { sharesCount: increment(1) }, { merge: true });
+
+          sharedSet.add(payload.vid);
+          payload.shareBtn.textContent = "✓";
+          payload.shareBtn.classList.add("active");
+          payload.shareCount.textContent = Number(payload.shareCount.textContent || 0) + 1;
+          await grantHiddenPoints(SECRET_REWARDS.share);
+          showToast("শেয়ার সম্পন্ন · +5 পয়েন্ট");
+        } finally {
+          shareBusy.delete(key);
+          pendingSharePayload = null;
+        }
+      });
+    });
+
+    // Publish
+    document.getElementById("publishForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const input = document.getElementById("videoUrlInput");
+      const url = input.value.trim();
+      if (!url) return;
+      await addDoc(collection(db, "videos"), {
+        authorId: currentUser.uid, videoUrl: url,
+        likesCount: 0, sharesCount: 0, createdAt: serverTimestamp()
+      });
+      await grantHiddenPoints(SECRET_REWARDS.publish);
+      input.value = "";
+      showToast("ভিডিও পাবলিশ হয়েছে");
+    });
+
+    // Navigation & Tabs
+    function switchView(viewId) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === viewId));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === viewId));
+    }
+    document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+    document.getElementById("quickPublishBtn").addEventListener("click", () => {
+      switchView("viewHome");
+      document.getElementById("videoUrlInput").focus();
+    });
+
+    document.getElementById("tabForYou").addEventListener("click", () => {
+      feedMode = "foryou";
+      document.getElementById("tabForYou").classList.add("active");
+      document.getElementById("tabFollowing").classList.remove("active");
+      renderFeed();
+    });
+    document.getElementById("tabFollowing").addEventListener("click", () => {
+      feedMode = "following";
+      document.getElementById("tabFollowing").classList.add("active");
+      document.getElementById("tabForYou").classList.remove("active");
+      renderFeed();
+    });
+
+    document.querySelectorAll(".p-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        profileTab = tab.dataset.ptab;
+        document.querySelectorAll(".p-tab").forEach((t) => t.classList.toggle("active", t === tab));
+        renderProfileGrid();
+      });
+    });
+
+    document.getElementById("editProfileBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const nextHandle = prompt("নতুন হ্যান্ডেল লিখুন (যেমন @alinur):");
+      if (!nextHandle || !nextHandle.trim()) return;
+      const clean = nextHandle.trim().startsWith("@") ? nextHandle.trim() : `@${nextHandle.trim()}`;
+      await setDoc(doc(db, "users", currentUser.uid), { handle: clean, updatedAt: serverTimestamp() }, { merge: true });
+      showToast("প্রোফাইল আপডেট হয়েছে");
+    });
+
+    // Realtime Videos
+    onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc")), async (snap) => {
+      allVideos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderFeed();
+      if (currentUser) await loadUserEngagements(currentUser.uid);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        await ensureWelcomeAccount(user.uid);
+        watchUser(user.uid);
+        await loadUserEngagements(user.uid);
+      } else {
+        await signInAnonymously(auth);
+      }
+    });
+  </script>
 </body>
 </html>
