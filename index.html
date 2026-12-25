@@ -117,13 +117,23 @@
       z-index: 5;
     }
     .rail-btn {
-      width: 44px; height: 44px; border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(15, 15, 20, 0.78);
-      color: #fff; font-size: 17px; cursor: pointer;
-      display: grid; place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 15, 20, 0.82);
+      color: #ffffff;
+      font-size: 17px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
     }
-    .rail-btn.active { background: var(--accent); border-color: var(--accent-2); }
+    .rail-btn.active,
+    .rail-btn[aria-pressed="true"] {
+      background: #e11d48 !important;
+      border-color: #ff4d5a !important;
+      color: #ffffff !important;
+    }
     .rail-count { font-size: 11px; color: #fff; text-align: center; margin-top: -8px; font-weight: 600; }
 
     .video-meta {
@@ -189,7 +199,7 @@
       background: var(--surface-2); color: #fff; font-weight: 700; cursor: pointer;
     }
 
-    /* Level Box (replaces old 2 lines under Edit Profile) */
+    /* Level Box */
     .level-box {
       width: 100%; max-width: 360px; margin: 12px auto 16px;
       padding: 11px 13px; border-radius: 12px;
@@ -290,7 +300,6 @@
     </header>
 
     <main class="views">
-      <!-- Home / Feed -->
       <section class="view active" id="viewHome">
         <form class="publish-card" id="publishForm">
           <input type="url" id="videoUrlInput" placeholder="সরাসরি ভিডিও লিংক (.mp4)..." required />
@@ -299,7 +308,6 @@
         <div class="feed-list" id="feed"></div>
       </section>
 
-      <!-- Discover -->
       <section class="view" id="viewDiscover">
         <div class="section-pad">
           <input class="publish-card" style="margin:0; width:100%;" id="searchInput" placeholder="ক্রিয়েটর বা লিংক খুঁজুন..." />
@@ -307,14 +315,12 @@
         </div>
       </section>
 
-      <!-- Inbox -->
       <section class="view" id="viewInbox">
         <div class="section-pad" id="inboxList">
           <div class="box-card">আপনার লেভেল, ফলো, লাইক ও শেয়ার অ্যাক্টিভিটি এখানে দেখাবে।</div>
         </div>
       </section>
 
-      <!-- Profile -->
       <section class="view" id="viewProfile">
         <div class="profile-wrap">
           <div class="avatar" id="profileAvatar">★</div>
@@ -368,7 +374,6 @@
     </nav>
   </div>
 
-  <!-- Share Modal -->
   <div class="modal-backdrop" id="shareModal">
     <div class="modal-card">
       <div style="font-weight:800; font-size:15px;">কোথায় শেয়ার করবেন? (+5 পয়েন্ট)</div>
@@ -426,7 +431,6 @@
     let pendingSharePayload = null;
 
     const watchedMarks = new Map();
-    const commentedVideos = new Set();
     const followedCreators = new Set();
     const likeBusy = new Set();
     const followBusy = new Set();
@@ -438,6 +442,11 @@
       toastEl.classList.add("show");
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function setBtnState(btn, isActive) {
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
     }
 
     function computeLevel(points) {
@@ -540,6 +549,7 @@
         }
       }
       document.getElementById("statLikes").textContent = totalLikes;
+      renderFeed();
       renderProfileGrid();
     }
 
@@ -631,9 +641,12 @@
         const rail = document.createElement("div");
         rail.className = "rail";
 
+        const isLikedInit = likedSet.has(vid);
         const likeBtn = document.createElement("button");
-        likeBtn.className = `rail-btn ${likedSet.has(vid) ? "active" : ""}`;
+        likeBtn.className = "rail-btn";
         likeBtn.textContent = "♥";
+        setBtnState(likeBtn, isLikedInit);
+
         const likeCount = document.createElement("div");
         likeCount.className = "rail-count";
         likeCount.textContent = Math.max(0, Number(data.likesCount) || 0);
@@ -653,33 +666,42 @@
               const next = Math.max(0, (Number(vSnap.data()?.likesCount) || 0) - 1);
               await setDoc(videoRef, { likesCount: next }, { merge: true });
               likedSet.delete(vid);
+              setBtnState(likeBtn, false);
+              likeCount.textContent = next;
             } else {
               await setDoc(engRef, { userId: currentUser.uid, liked: true, updatedAt: serverTimestamp() }, { merge: true });
               await setDoc(videoRef, { likesCount: increment(1) }, { merge: true });
               likedSet.add(vid);
+              setBtnState(likeBtn, true);
+              likeCount.textContent = Number(likeCount.textContent || 0) + 1;
             }
           } finally {
             likeBusy.delete(key);
           }
         });
 
+        const isSavedInit = savedSet.has(vid);
         const saveBtn = document.createElement("button");
-        saveBtn.className = `rail-btn ${savedSet.has(vid) ? "active" : ""}`;
+        saveBtn.className = "rail-btn";
         saveBtn.textContent = "🔖";
+        setBtnState(saveBtn, isSavedInit);
+
         saveBtn.addEventListener("click", async () => {
           if (!currentUser || !engRef) return;
           const next = !savedSet.has(vid);
           await setDoc(engRef, { userId: currentUser.uid, saved: next, updatedAt: serverTimestamp() }, { merge: true });
           if (next) savedSet.add(vid); else savedSet.delete(vid);
-          saveBtn.classList.toggle("active", next);
+          setBtnState(saveBtn, next);
           showToast(next ? "Saved" : "Removed from Saved");
         });
 
-        const shareBtn = document.createElement("button");
         const isShared = sharedSet.has(vid);
-        shareBtn.className = `rail-btn ${isShared ? "active" : ""}`;
+        const shareBtn = document.createElement("button");
+        shareBtn.className = "rail-btn";
         shareBtn.textContent = isShared ? "✓" : "⤴";
         shareBtn.disabled = isShared;
+        setBtnState(shareBtn, isShared);
+
         const shareCount = document.createElement("div");
         shareCount.className = "rail-count";
         shareCount.textContent = Math.max(0, Number(data.sharesCount) || 0);
@@ -800,7 +822,7 @@
 
           sharedSet.add(payload.vid);
           payload.shareBtn.textContent = "✓";
-          payload.shareBtn.classList.add("active");
+          setBtnState(payload.shareBtn, true);
           payload.shareCount.textContent = Number(payload.shareCount.textContent || 0) + 1;
           await grantHiddenPoints(SECRET_REWARDS.share);
           showToast("শেয়ার সম্পন্ন · +5 পয়েন্ট");
