@@ -174,6 +174,7 @@
       padding: 10px 14px; border-radius: 10px; border: none;
       background: var(--accent); color: #fff; font-weight: 700; cursor: pointer;
     }
+    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* Profile View */
     .profile-wrap { padding: 20px 14px; text-align: center; }
@@ -236,8 +237,9 @@
       aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden;
       background: linear-gradient(145deg, #9f1239, #0f766e);
       display: grid; place-items: center; position: relative; font-size: 22px;
+      cursor: pointer;
     }
-    .grid-tile video { object-fit: cover; }
+    .grid-tile video { width: 100%; height: 100%; object-fit: cover; }
 
     /* Discover & Inbox */
     .section-pad { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -303,7 +305,7 @@
       <section class="view active" id="viewHome">
         <form class="publish-card" id="publishForm">
           <input type="url" id="videoUrlInput" placeholder="সরাসরি ভিডিও লিংক (.mp4)..." required />
-          <button class="primary-btn" type="submit">পাবলিশ</button>
+          <button class="primary-btn" id="publishBtn" type="submit">পাবলিশ</button>
         </form>
         <div class="feed-list" id="feed"></div>
       </section>
@@ -429,6 +431,9 @@
     let likedSet = new Set();
     let savedSet = new Set();
     let pendingSharePayload = null;
+    let unsubUserDoc = null;
+    let unsubFollows = null;
+    let engagementsLoadedForUid = null;
 
     const watchedMarks = new Map();
     const followedCreators = new Set();
@@ -482,57 +487,72 @@
 
     async function ensureWelcomeAccount(uid) {
       const userRef = doc(db, "users", uid);
-      const snap = await getDoc(userRef);
-      if (!snap.exists()) {
-        await setDoc(userRef, {
-          points: INITIAL_WELCOME_POINTS,
-          followersCount: 0,
-          welcomeBonusGranted: true,
-          createdAt: serverTimestamp(),
-          lastActiveAt: serverTimestamp()
-        }, { merge: true });
+      try {
+        const snap = await getDoc(userRef);
+        if (!snap.exists()) {
+          await setDoc(userRef, {
+            points: INITIAL_WELCOME_POINTS,
+            followersCount: 0,
+            welcomeBonusGranted: true,
+            createdAt: serverTimestamp(),
+            lastActiveAt: serverTimestamp()
+          }, { merge: true });
+          return INITIAL_WELCOME_POINTS;
+        }
+        const data = snap.data();
+        const pts = Number(data.points) || 0;
+        if (!data.welcomeBonusGranted && pts < INITIAL_WELCOME_POINTS) {
+          await setDoc(userRef, {
+            points: INITIAL_WELCOME_POINTS,
+            followersCount: Math.max(0, Number(data.followersCount) || 0),
+            welcomeBonusGranted: true,
+            lastActiveAt: serverTimestamp()
+          }, { merge: true });
+          return INITIAL_WELCOME_POINTS;
+        }
+        await setDoc(userRef, { lastActiveAt: serverTimestamp() }, { merge: true });
+        return pts;
+      } catch (_) {
         return INITIAL_WELCOME_POINTS;
       }
-      const data = snap.data();
-      const pts = Number(data.points) || 0;
-      if (!data.welcomeBonusGranted && pts < INITIAL_WELCOME_POINTS) {
-        await setDoc(userRef, {
-          points: INITIAL_WELCOME_POINTS,
-          followersCount: Math.max(0, Number(data.followersCount) || 0),
-          welcomeBonusGranted: true,
-          lastActiveAt: serverTimestamp()
-        }, { merge: true });
-        return INITIAL_WELCOME_POINTS;
-      }
-      await setDoc(userRef, { lastActiveAt: serverTimestamp() }, { merge: true });
-      return pts;
     }
 
     async function grantHiddenPoints(delta) {
       if (!currentUser || !delta) return;
-      await setDoc(doc(db, "users", currentUser.uid), {
-        points: increment(delta),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+      try {
+        await setDoc(doc(db, "users", currentUser.uid), {
+          points: increment(delta),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (_) {}
     }
 
     function watchUser(uid) {
-      onSnapshot(doc(db, "users", uid), (snap) => {
+      unsubUserDoc?.();
+      unsubFollows?.();
+
+      unsubUserDoc = onSnapshot(doc(db, "users", uid), (snap) => {
         const d = snap.exists() ? snap.data() : {};
         renderLevelUI(Number(d.points) || INITIAL_WELCOME_POINTS);
         document.getElementById("statFollowers").textContent = Math.max(0, Number(d.followersCount) || 0);
         if (d.handle) document.getElementById("profileHandle").textContent = d.handle;
-      });
+      }, () => {});
 
-      onSnapshot(query(collection(db, "follows"), where("followerId", "==", uid)), (snap) => {
+      unsubFollows = onSnapshot(query(collection(db, "follows"), where("followerId", "==", uid)), (snap) => {
         followingSet = new Set();
-        snap.forEach((docSnap) => followingSet.add(docSnap.data().followingId));
+        snap.forEach((docSnap) => {
+          const followingId = docSnap.data().followingId;
+          if (followingId) followingSet.add(followingId);
+        });
         document.getElementById("statFollowing").textContent = followingSet.size;
         renderFeed();
-      });
+      }, () => {});
     }
 
-    async function loadUserEngagements(uid) {
+    async function loadUserEngagements(uid, force = false) {
+      if (!uid) return;
+      if (!force && engagementsLoadedForUid === uid && allVideos.length === 0) return;
+
       likedSet = new Set();
       savedSet = new Set();
       sharedSet = new Set();
@@ -540,21 +560,26 @@
 
       for (const v of allVideos) {
         if (v.authorId === uid) totalLikes += Math.max(0, Number(v.likesCount) || 0);
-        const engSnap = await getDoc(doc(db, "videos", v.id, "engagements", uid)).catch(() => null);
-        if (engSnap && engSnap.exists()) {
-          const e = engSnap.data();
-          if (e.liked) likedSet.add(v.id);
-          if (e.saved) savedSet.add(v.id);
-          if (e.shared) sharedSet.add(v.id);
-        }
+        try {
+          const engSnap = await getDoc(doc(db, "videos", v.id, "engagements", uid));
+          if (engSnap.exists()) {
+            const e = engSnap.data();
+            if (e.liked) likedSet.add(v.id);
+            if (e.saved) savedSet.add(v.id);
+            if (e.shared) sharedSet.add(v.id);
+          }
+        } catch (_) {}
       }
+
+      engagementsLoadedForUid = uid;
       document.getElementById("statLikes").textContent = totalLikes;
       renderFeed();
-      renderProfileGrid();
+      await renderProfileGrid();
     }
 
     async function renderProfileGrid() {
       const grid = document.getElementById("profileGrid");
+      if (!grid) return;
       grid.innerHTML = "";
       if (!currentUser) return;
 
@@ -566,10 +591,14 @@
       } else if (profileTab === "saved") {
         items = allVideos.filter((v) => savedSet.has(v.id));
       } else if (profileTab === "reposts") {
-        const repSnap = await getDocs(collection(db, "users", currentUser.uid, "reposts")).catch(() => null);
-        const repIds = new Set();
-        repSnap?.forEach((d) => repIds.add(d.id));
-        items = allVideos.filter((v) => repIds.has(v.id));
+        try {
+          const repSnap = await getDocs(collection(db, "users", currentUser.uid, "reposts"));
+          const repIds = new Set();
+          repSnap.forEach((d) => repIds.add(d.id));
+          items = allVideos.filter((v) => repIds.has(v.id));
+        } catch (_) {
+          items = [];
+        }
       }
 
       if (!items.length) {
@@ -580,7 +609,12 @@
       items.forEach((v) => {
         const tile = document.createElement("div");
         tile.className = "grid-tile";
-        tile.innerHTML = `<video src="${v.videoUrl}" muted playsinline preload="metadata"></video>`;
+        const vidEl = document.createElement("video");
+        vidEl.src = v.videoUrl || "";
+        vidEl.muted = true;
+        vidEl.playsInline = true;
+        vidEl.preload = "metadata";
+        tile.appendChild(vidEl);
         tile.addEventListener("click", () => {
           switchView("viewHome");
           showToast("ভিডিও ফিডে খোলা হয়েছে");
@@ -591,6 +625,7 @@
 
     function renderFeed() {
       const feedEl = document.getElementById("feed");
+      if (!feedEl) return;
       feedEl.innerHTML = "";
 
       const list = feedMode === "following"
@@ -604,6 +639,9 @@
 
       list.forEach((data) => {
         const vid = data.id;
+        const authorId = String(data.authorId || "");
+        const videoUrl = String(data.videoUrl || "");
+
         const card = document.createElement("article");
         card.className = "video-card";
 
@@ -611,7 +649,7 @@
         stage.className = "video-stage";
 
         const video = document.createElement("video");
-        video.src = data.videoUrl;
+        video.src = videoUrl;
         video.controls = true;
         video.playsInline = true;
 
@@ -624,18 +662,20 @@
           maxSec = video.currentTime;
           const mark = watchedMarks.get(watchKey) || { w20: false, w40: false };
 
-          if (maxSec >= 20 && !mark.w20) {
-            mark.w20 = true;
-            watchedMarks.set(watchKey, mark);
-            await setDoc(engRef, { userId: currentUser.uid, watch20: true, updatedAt: serverTimestamp() }, { merge: true });
-            await grantHiddenPoints(SECRET_REWARDS.watch20);
-          }
-          if (maxSec >= 40 && !mark.w40) {
-            mark.w40 = true;
-            watchedMarks.set(watchKey, mark);
-            await setDoc(engRef, { userId: currentUser.uid, watch40: true, updatedAt: serverTimestamp() }, { merge: true });
-            await grantHiddenPoints(SECRET_REWARDS.watch40);
-          }
+          try {
+            if (maxSec >= 20 && !mark.w20) {
+              mark.w20 = true;
+              watchedMarks.set(watchKey, mark);
+              await setDoc(engRef, { userId: currentUser.uid, watch20: true, updatedAt: serverTimestamp() }, { merge: true });
+              await grantHiddenPoints(SECRET_REWARDS.watch20);
+            }
+            if (maxSec >= 40 && !mark.w40) {
+              mark.w40 = true;
+              watchedMarks.set(watchKey, mark);
+              await setDoc(engRef, { userId: currentUser.uid, watch40: true, updatedAt: serverTimestamp() }, { merge: true });
+              await grantHiddenPoints(SECRET_REWARDS.watch40);
+            }
+          } catch (_) {}
         });
 
         const rail = document.createElement("div");
@@ -652,31 +692,44 @@
         likeCount.textContent = Math.max(0, Number(data.likesCount) || 0);
 
         likeBtn.addEventListener("click", async () => {
-          if (!currentUser || !engRef) return;
+          if (!currentUser || !engRef) {
+            showToast("আগে সাইন-ইন সম্পন্ন হচ্ছে...");
+            return;
+          }
           const key = `${vid}_${currentUser.uid}`;
           if (likeBusy.has(key)) return;
           likeBusy.add(key);
+          likeBtn.disabled = true;
+
           try {
             const videoRef = doc(db, "videos", vid);
             const snap = await getDoc(engRef);
             const isLiked = snap.exists() && snap.data().liked === true;
+
             if (isLiked) {
               await setDoc(engRef, { userId: currentUser.uid, liked: false, updatedAt: serverTimestamp() }, { merge: true });
-              const vSnap = await getDoc(videoRef);
-              const next = Math.max(0, (Number(vSnap.data()?.likesCount) || 0) - 1);
-              await setDoc(videoRef, { likesCount: next }, { merge: true });
               likedSet.delete(vid);
               setBtnState(likeBtn, false);
-              likeCount.textContent = next;
+              try {
+                const vSnap = await getDoc(videoRef);
+                const next = Math.max(0, (Number(vSnap.data()?.likesCount) || 0) - 1);
+                await setDoc(videoRef, { likesCount: next }, { merge: true });
+                likeCount.textContent = next;
+              } catch (_) {}
             } else {
               await setDoc(engRef, { userId: currentUser.uid, liked: true, updatedAt: serverTimestamp() }, { merge: true });
-              await setDoc(videoRef, { likesCount: increment(1) }, { merge: true });
               likedSet.add(vid);
               setBtnState(likeBtn, true);
-              likeCount.textContent = Number(likeCount.textContent || 0) + 1;
+              try {
+                await setDoc(videoRef, { likesCount: increment(1) }, { merge: true });
+                likeCount.textContent = Number(likeCount.textContent || 0) + 1;
+              } catch (_) {}
             }
+          } catch (_) {
+            showToast("লাইক সেভ করা যায়নি");
           } finally {
             likeBusy.delete(key);
+            likeBtn.disabled = false;
           }
         });
 
@@ -689,10 +742,14 @@
         saveBtn.addEventListener("click", async () => {
           if (!currentUser || !engRef) return;
           const next = !savedSet.has(vid);
-          await setDoc(engRef, { userId: currentUser.uid, saved: next, updatedAt: serverTimestamp() }, { merge: true });
-          if (next) savedSet.add(vid); else savedSet.delete(vid);
-          setBtnState(saveBtn, next);
-          showToast(next ? "Saved" : "Removed from Saved");
+          try {
+            await setDoc(engRef, { userId: currentUser.uid, saved: next, updatedAt: serverTimestamp() }, { merge: true });
+            if (next) savedSet.add(vid); else savedSet.delete(vid);
+            setBtnState(saveBtn, next);
+            showToast(next ? "Saved" : "Removed from Saved");
+          } catch (_) {
+            showToast("সেভ করতে সমস্যা হয়েছে");
+          }
         });
 
         const isShared = sharedSet.has(vid);
@@ -708,7 +765,7 @@
 
         shareBtn.addEventListener("click", () => {
           if (!currentUser || sharedSet.has(vid)) return;
-          pendingSharePayload = { vid, videoUrl: data.videoUrl, shareBtn, shareCount };
+          pendingSharePayload = { vid, videoUrl, shareBtn, shareCount };
           document.getElementById("shareModal").classList.add("open");
         });
 
@@ -717,47 +774,69 @@
 
         const meta = document.createElement("div");
         meta.className = "video-meta";
-        meta.innerHTML = `
-          <div class="creator-info">
-            <div class="creator-handle">@${data.authorId.slice(0, 8)}</div>
-            <div class="video-url-sub">${data.videoUrl}</div>
-          </div>
-        `;
+
+        const creatorInfo = document.createElement("div");
+        creatorInfo.className = "creator-info";
+        const handleEl = document.createElement("div");
+        handleEl.className = "creator-handle";
+        handleEl.textContent = `@${authorId ? authorId.slice(0, 8) : "creator"}`;
+        const urlEl = document.createElement("div");
+        urlEl.className = "video-url-sub";
+        urlEl.textContent = videoUrl;
+        creatorInfo.append(handleEl, urlEl);
+        meta.appendChild(creatorInfo);
 
         const followBtn = document.createElement("button");
         followBtn.className = "follow-btn";
-        const creatorRef = doc(db, "users", data.authorId);
+        const creatorRef = authorId ? doc(db, "users", authorId) : null;
 
-        if (currentUser && currentUser.uid === data.authorId) {
+        if (!authorId || (currentUser && currentUser.uid === authorId)) {
           followBtn.disabled = true;
           followBtn.textContent = "নিজের ভিডিও";
         } else {
-          const isFollowing = followingSet.has(data.authorId);
+          const isFollowing = followingSet.has(authorId);
           followBtn.classList.toggle("following", isFollowing);
           followBtn.textContent = isFollowing ? "ফলোয়িং · আনফলো" : "ফলো";
 
           followBtn.addEventListener("click", async () => {
-            if (!currentUser) return;
-            const key = `${currentUser.uid}_${data.authorId}`;
+            if (!currentUser || !creatorRef) return;
+            const key = `${currentUser.uid}_${authorId}`;
             if (followBusy.has(key)) return;
             followBusy.add(key);
             followBtn.disabled = true;
+
             try {
               const fRef = doc(db, "follows", key);
               const fSnap = await getDoc(fRef);
               if (fSnap.exists()) {
                 await deleteDoc(fRef);
-                const cSnap = await getDoc(creatorRef);
-                const next = Math.max(0, (Number(cSnap.data()?.followersCount) || 0) - 1);
-                await setDoc(creatorRef, { followersCount: next, updatedAt: serverTimestamp() }, { merge: true });
+                followingSet.delete(authorId);
+                followBtn.classList.remove("following");
+                followBtn.textContent = "ফলো";
+                try {
+                  const cSnap = await getDoc(creatorRef);
+                  const next = Math.max(0, (Number(cSnap.data()?.followersCount) || 0) - 1);
+                  await setDoc(creatorRef, { followersCount: next, updatedAt: serverTimestamp() }, { merge: true });
+                } catch (_) {}
               } else {
-                await setDoc(fRef, { followerId: currentUser.uid, followingId: data.authorId, createdAt: serverTimestamp() });
-                await setDoc(creatorRef, { followersCount: increment(1), updatedAt: serverTimestamp() }, { merge: true });
-                if (!followedCreators.has(data.authorId)) {
-                  followedCreators.add(data.authorId);
+                await setDoc(fRef, {
+                  followerId: currentUser.uid,
+                  followingId: authorId,
+                  createdAt: serverTimestamp()
+                });
+                followingSet.add(authorId);
+                followBtn.classList.add("following");
+                followBtn.textContent = "ফলোয়িং · আনফলো";
+                try {
+                  await setDoc(creatorRef, { followersCount: increment(1), updatedAt: serverTimestamp() }, { merge: true });
+                } catch (_) {}
+                if (!followedCreators.has(authorId)) {
+                  followedCreators.add(authorId);
                   await grantHiddenPoints(SECRET_REWARDS.firstFollow);
                 }
               }
+            } catch (_) {
+              showToast("ফলো আপডেট করা যায়নি");
             } finally {
               followBusy.delete(key);
               followBtn.disabled = false;
@@ -794,6 +873,8 @@
           const snap = await getDoc(engRef);
           if (snap.exists() && snap.data().shared === true) {
             sharedSet.add(payload.vid);
+            payload.shareBtn.textContent = "✓";
+            setBtnState(payload.shareBtn, true);
             return;
           }
 
@@ -801,9 +882,11 @@
           const encodedText = encodeURIComponent(`Proximade ভিডিও দেখুন: ${payload.videoUrl}`);
 
           if (channel === "profile") {
-            await setDoc(doc(db, "users", currentUser.uid, "reposts", payload.vid), {
-              videoId: payload.vid, videoUrl: payload.videoUrl, sharedAt: serverTimestamp()
-            }, { merge: true });
+            try {
+              await setDoc(doc(db, "users", currentUser.uid, "reposts", payload.vid), {
+                videoId: payload.vid, videoUrl: payload.videoUrl, sharedAt: serverTimestamp()
+              }, { merge: true });
+            } catch (_) {}
           } else {
             navigator.clipboard?.writeText(payload.videoUrl).catch(() => {});
             const links = {
@@ -811,21 +894,27 @@
               facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
               messenger: `https://www.facebook.com/dialog/send?link=${encodedUrl}&app_id=360691738000&redirect_uri=${encodedUrl}`
             };
-            window.open(links[channel], "_blank", "noopener,noreferrer");
+            if (links[channel]) window.open(links[channel], "_blank", "noopener,noreferrer");
           }
 
           await setDoc(engRef, {
             userId: currentUser.uid, shared: true, sharedChannel: channel,
             sharedAt: serverTimestamp(), updatedAt: serverTimestamp()
           }, { merge: true });
-          await setDoc(doc(db, "videos", payload.vid), { sharesCount: increment(1) }, { merge: true });
+
+          try {
+            await setDoc(doc(db, "videos", payload.vid), { sharesCount: increment(1) }, { merge: true });
+            payload.shareCount.textContent = Number(payload.shareCount.textContent || 0) + 1;
+          } catch (_) {}
 
           sharedSet.add(payload.vid);
           payload.shareBtn.textContent = "✓";
           setBtnState(payload.shareBtn, true);
-          payload.shareCount.textContent = Number(payload.shareCount.textContent || 0) + 1;
           await grantHiddenPoints(SECRET_REWARDS.share);
           showToast("শেয়ার সম্পন্ন · +5 পয়েন্ট");
+        } catch (_) {
+          payload.shareBtn.disabled = false;
+          showToast("শেয়ার সেভ করা যায়নি");
         } finally {
           shareBusy.delete(key);
           pendingSharePayload = null;
@@ -836,23 +925,39 @@
     // Publish
     document.getElementById("publishForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
+      if (!currentUser) {
+        showToast("সাইন-ইন চলছে, একটু অপেক্ষা করুন");
+        return;
+      }
       const input = document.getElementById("videoUrlInput");
+      const btn = document.getElementById("publishBtn");
       const url = input.value.trim();
       if (!url) return;
-      await addDoc(collection(db, "videos"), {
-        authorId: currentUser.uid, videoUrl: url,
-        likesCount: 0, sharesCount: 0, createdAt: serverTimestamp()
-      });
-      await grantHiddenPoints(SECRET_REWARDS.publish);
-      input.value = "";
-      showToast("ভিডিও পাবলিশ হয়েছে");
+
+      btn.disabled = true;
+      try {
+        await addDoc(collection(db, "videos"), {
+          authorId: currentUser.uid,
+          videoUrl: url,
+          likesCount: 0,
+          sharesCount: 0,
+          createdAt: serverTimestamp()
+        });
+        await grantHiddenPoints(SECRET_REWARDS.publish);
+        input.value = "";
+        showToast("ভিডিও পাবলিশ হয়েছে");
+      } catch (_) {
+        showToast("ভিডিও পাবলিশ করা যায়নি");
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     // Navigation & Tabs
     function switchView(viewId) {
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === viewId));
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === viewId));
+      if (viewId === "viewProfile") renderProfileGrid();
     }
     document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
     document.getElementById("quickPublishBtn").addEventListener("click", () => {
@@ -886,15 +991,21 @@
       const nextHandle = prompt("নতুন হ্যান্ডেল লিখুন (যেমন @alinur):");
       if (!nextHandle || !nextHandle.trim()) return;
       const clean = nextHandle.trim().startsWith("@") ? nextHandle.trim() : `@${nextHandle.trim()}`;
-      await setDoc(doc(db, "users", currentUser.uid), { handle: clean, updatedAt: serverTimestamp() }, { merge: true });
-      showToast("প্রোফাইল আপডেট হয়েছে");
+      try {
+        await setDoc(doc(db, "users", currentUser.uid), { handle: clean, updatedAt: serverTimestamp() }, { merge: true });
+        showToast("প্রোফাইল আপডেট হয়েছে");
+      } catch (_) {
+        showToast("প্রোফাইল আপডেট করা যায়নি");
+      }
     });
 
     // Realtime Videos
     onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc")), async (snap) => {
       allVideos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       renderFeed();
-      if (currentUser) await loadUserEngagements(currentUser.uid);
+      if (currentUser) await loadUserEngagements(currentUser.uid, true);
+    }, () => {
+      renderFeed();
     });
 
     onAuthStateChanged(auth, async (user) => {
@@ -902,9 +1013,9 @@
         currentUser = user;
         await ensureWelcomeAccount(user.uid);
         watchUser(user.uid);
-        await loadUserEngagements(user.uid);
+        await loadUserEngagements(user.uid, true);
       } else {
-        await signInAnonymously(auth);
+        await signInAnonymously(auth).catch(() => showToast("Auth সংযোগে সমস্যা হয়েছে"));
       }
     });
   </script>
