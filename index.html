@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>proximade</title>
   <style>
     :root {
@@ -14,6 +14,9 @@
       --muted: #a1a1b0;
       --accent: #e11d48;
       --accent-2: #ff4d5a;
+      --gold: #f59e0b;
+      --cyan: #0ea5e9;
+      --ok: #10b981;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -37,20 +40,19 @@
       border-right: 1px solid #16161d;
     }
 
-    /* Top Header */
     .topbar {
       height: 54px;
-      padding: 0 14px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(9, 9, 12, 0.92);
+      background: rgba(9, 9, 12, 0.94);
       border-bottom: 1px solid #1d1d26;
       z-index: 20;
       flex-shrink: 0;
     }
-    .brand { font-weight: 800; font-size: 19px; letter-spacing: 0.3px; }
-    .feed-tabs { display: flex; gap: 16px; font-size: 14px; font-weight: 700; }
+    .brand { font-weight: 900; font-size: 18px; letter-spacing: 0.3px; }
+    .feed-tabs { display: flex; gap: 14px; font-size: 14px; font-weight: 700; }
     .feed-tab {
       background: none; border: none; color: var(--muted); cursor: pointer;
       padding: 6px 2px; position: relative;
@@ -62,22 +64,28 @@
     }
     .pill-btn {
       background: var(--surface-2); color: #fff; border: 1px solid var(--border);
-      border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+      border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    /* Views */
     .views { flex: 1; overflow: hidden; position: relative; }
     .view { display: none; height: 100%; overflow-y: auto; padding-bottom: 24px; }
     .view.active { display: block; }
 
-    /* Feed View */
-    .feed-list { display: flex; flex-direction: column; gap: 14px; padding: 12px; }
+    /* Snap Feed */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 12px;
+      scroll-snap-type: y mandatory;
+    }
     .video-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
       position: relative;
+      scroll-snap-align: start;
     }
     .video-stage {
       position: relative;
@@ -88,113 +96,134 @@
     }
     video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+    .heart-burst {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      pointer-events: none; z-index: 6; font-size: 74px; opacity: 0;
+      transform: scale(0.5); transition: transform 0.25s ease, opacity 0.35s ease;
+      text-shadow: 0 6px 28px rgba(225, 29, 72, 0.85);
+    }
+    .heart-burst.show { opacity: 1; transform: scale(1.08); }
+
+    .top-overlay {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; z-index: 4; gap: 6px;
+    }
+    .badge {
+      background: rgba(9, 9, 12, 0.75); border: 1px solid rgba(255,255,255,0.16);
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .overlay-actions { display: flex; gap: 6px; pointer-events: auto; }
+    .mini-btn {
+      background: rgba(9, 9, 12, 0.8); color: #fff;
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 999px;
+      padding: 5px 9px; font-size: 11px; cursor: pointer; font-weight: 600;
+    }
+
     .rail {
-      position: absolute;
-      right: 10px;
-      bottom: 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      z-index: 5;
+      position: absolute; right: 10px; bottom: 18px;
+      display: flex; flex-direction: column; align-items: center; gap: 11px; z-index: 5;
     }
     .rail-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
+      width: 44px; height: 44px; border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(15, 15, 20, 0.85);
-      color: #ffffff;
-      font-size: 17px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      background: rgba(15, 15, 20, 0.86); color: #fff; font-size: 17px;
+      cursor: pointer; display: grid; place-items: center;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
     .rail-btn:active { transform: scale(0.92); }
-    .rail-btn.active,
-    .rail-btn[aria-pressed="true"] {
-      background: #e11d48 !important;
-      border-color: #ff4d5a !important;
-      color: #ffffff !important;
+    .rail-btn.active, .rail-btn[aria-pressed="true"] {
+      background: #e11d48 !important; border-color: #ff4d5a !important;
     }
     .rail-btn.save-btn {
-      border-radius: 14px;
-      border-color: rgba(251, 191, 36, 0.45);
+      border-radius: 14px; border-color: rgba(251, 191, 36, 0.45);
       background: linear-gradient(160deg, rgba(39, 30, 14, 0.92), rgba(16, 16, 22, 0.92));
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.16);
     }
-    .rail-btn.save-btn.active,
-    .rail-btn.save-btn[aria-pressed="true"] {
-      background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
-      border-color: #fde68a !important;
-      color: #fff !important;
+    .rail-btn.save-btn.active, .rail-btn.save-btn[aria-pressed="true"] {
+      background: linear-gradient(135deg, var(--gold), #ea580c) !important;
       box-shadow: 0 0 16px rgba(245, 158, 11, 0.55);
     }
     .rail-btn.share-btn {
-      border-radius: 16px 6px 16px 16px;
-      border-color: rgba(56, 189, 248, 0.45);
+      border-radius: 16px 6px 16px 16px; border-color: rgba(56, 189, 248, 0.45);
       background: linear-gradient(160deg, rgba(14, 32, 48, 0.92), rgba(16, 16, 22, 0.92));
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.18);
     }
-    .rail-btn.share-btn.active,
-    .rail-btn.share-btn[aria-pressed="true"] {
-      background: linear-gradient(135deg, #e11d48, #0ea5e9) !important;
-      border-color: #7dd3fc !important;
-      color: #fff !important;
+    .rail-btn.share-btn.active, .rail-btn.share-btn[aria-pressed="true"] {
+      background: linear-gradient(135deg, var(--accent), var(--cyan)) !important;
       box-shadow: 0 0 16px rgba(225, 29, 72, 0.5);
     }
-    .rail-count { font-size: 11px; color: #fff; text-align: center; margin-top: -8px; font-weight: 600; }
+    .rail-count { font-size: 11px; color: #fff; text-align: center; margin-top: -7px; font-weight: 700; }
 
     .video-meta {
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
     }
-    .creator-info { display: flex; flex-direction: column; gap: 3px; }
-    .creator-handle { font-weight: 700; font-size: 14px; }
-    .video-url-sub { font-size: 12px; color: var(--muted); word-break: break-all; }
+    .meta-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .creator-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .creator-handle { font-weight: 800; font-size: 14px; }
+    .video-caption { font-size: 12px; color: var(--muted); word-break: break-word; }
+    .sound-bar {
+      font-size: 11px; color: #e4e4ef; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
 
     .follow-btn {
       padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
       border: 1px solid var(--border); background: var(--surface-2); color: #fff; cursor: pointer;
       white-space: nowrap;
     }
-    .follow-btn.following { background: #dc2626; border-color: #ef4444; color: #fff; }
+    .follow-btn.following { background: #dc2626; border-color: #ef4444; }
 
-    /* Publish Box */
+    /* Gallery Upload Card */
     .publish-card {
-      margin: 12px;
-      padding: 12px;
-      border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: flex;
-      gap: 8px;
+      margin: 12px; padding: 12px; border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 9px;
     }
-    .publish-card input {
-      flex: 1; padding: 10px 12px; border-radius: 10px;
+    .publish-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .file-label {
+      flex: 1; min-width: 170px; padding: 10px 12px; border-radius: 10px;
+      border: 1px dashed var(--accent-2); background: #0d0d12; color: #fff;
+      font-size: 12px; cursor: pointer; text-align: center; font-weight: 600;
+    }
+    .publish-card input[type="text"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--border); background: #0d0d12; color: #fff; font-size: 13px;
+    }
+    .preview-box {
+      display: none; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); background: #000; position: relative;
+    }
+    .preview-box.show { display: block; }
+    .preview-box video { max-height: 210px; width: 100%; object-fit: contain; }
+    .progress-wrap {
+      display: none; height: 7px; border-radius: 999px;
+      background: #252532; overflow: hidden;
+    }
+    .progress-wrap.show { display: block; }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      transition: width 0.2s ease;
     }
     .primary-btn {
       padding: 10px 14px; border-radius: 10px; border: none;
       background: var(--accent); color: #fff; font-weight: 700; cursor: pointer;
     }
     .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .hint-text { font-size: 11px; color: var(--muted); line-height: 1.45; }
 
-    /* Profile View */
-    .profile-wrap { padding: 20px 14px; text-align: center; }
+    /* Profile */
+    .profile-wrap { padding: 18px 14px; text-align: center; }
     .avatar {
-      width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 10px;
-      border: 2px solid var(--accent-2); object-fit: cover; background: var(--surface-2);
+      width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 10px;
+      border: 2px solid var(--accent-2); background: var(--surface-2);
       display: grid; place-items: center; font-size: 32px;
     }
-    .handle { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+    .handle { font-size: 18px; font-weight: 800; }
+    .bio-text { font-size: 12px; color: var(--muted); margin: 4px auto 12px; max-width: 340px; }
     .stats {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      max-width: 360px; margin: 0 auto 14px;
+      max-width: 360px; margin: 0 auto 12px;
     }
     .stat-box {
       background: var(--surface); border: 1px solid var(--border);
@@ -203,13 +232,11 @@
     .stat-num { font-size: 16px; font-weight: 800; }
     .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .edit-btn {
-      padding: 9px 22px; border-radius: 10px; border: 1px solid var(--border);
+      padding: 9px 20px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface-2); color: #fff; font-weight: 700; cursor: pointer;
     }
-
-    /* Level Box */
     .level-box {
-      width: 100%; max-width: 360px; margin: 12px auto 16px;
+      width: 100%; max-width: 360px; margin: 12px auto 14px;
       padding: 11px 13px; border-radius: 12px;
       background: var(--surface); border: 1px solid var(--border); text-align: left;
     }
@@ -221,10 +248,9 @@
     .level-track { height: 8px; border-radius: 999px; background: #262632; overflow: hidden; }
     .level-fill {
       height: 100%; width: 50%; border-radius: 999px;
-      background: linear-gradient(90deg, #dc2626, #ff4d5a);
+      background: linear-gradient(90deg, #dc2626, var(--accent-2));
       transition: width 0.3s ease;
     }
-
     .profile-tabs {
       display: grid; grid-template-columns: repeat(4, 1fr);
       border-bottom: 1px solid var(--border); margin-bottom: 12px;
@@ -234,24 +260,30 @@
       font-size: 12px; font-weight: 700; cursor: pointer; border-bottom: 2px solid transparent;
     }
     .p-tab.active { color: #fff; border-bottom-color: var(--accent-2); }
-
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .grid-tile {
       aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden;
       background: linear-gradient(145deg, #9f1239, #0f766e);
-      display: grid; place-items: center; position: relative; font-size: 22px;
-      cursor: pointer;
+      display: grid; place-items: center; cursor: pointer; position: relative;
     }
     .grid-tile video { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Discover & Inbox */
     .section-pad { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag-chip {
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface); color: #fff; cursor: pointer;
+    }
+    .tag-chip.active { background: var(--accent); border-color: var(--accent-2); }
+    .search-box {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface); color: #fff; font-size: 13px;
+    }
     .box-card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px; font-size: 13px; color: var(--muted);
     }
 
-    /* Bottom Nav */
     .bottom-nav {
       height: 60px; display: grid; grid-template-columns: repeat(5, 1fr);
       align-items: center; background: #0c0c10; border-top: 1px solid #1f1f29;
@@ -269,7 +301,6 @@
       cursor: pointer;
     }
 
-    /* Modals & Toast */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75);
       display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 999;
@@ -285,8 +316,7 @@
       background: var(--surface-2); color: #fff; text-align: left; cursor: pointer; font-size: 14px;
     }
     .comment-list {
-      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
-      padding: 4px 0; min-height: 120px;
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 120px;
     }
     .comment-item {
       background: var(--surface-2); border: 1px solid var(--border);
@@ -323,22 +353,45 @@
     <main class="views">
       <section class="view active" id="viewHome">
         <form class="publish-card" id="publishForm">
-          <input type="url" id="videoUrlInput" placeholder="সরাসরি ভিডিও লিংক (.mp4)..." required />
-          <button class="primary-btn" id="publishBtn" type="submit">পাবলিশ</button>
+          <div class="publish-row">
+            <label class="file-label" for="galleryVideoInput" id="fileLabelText">
+              📁 গ্যালারি থেকে ভিডিও বাছুন (≤50s)
+            </label>
+            <input type="file" id="galleryVideoInput" accept="video/*" hidden />
+            <button class="primary-btn" id="publishBtn" type="submit">পাবলিশ</button>
+          </div>
+          <div class="preview-box" id="previewBox">
+            <video id="previewVideo" controls playsinline muted></video>
+          </div>
+          <div class="progress-wrap" id="uploadProgressWrap">
+            <div class="progress-fill" id="uploadProgressFill"></div>
+          </div>
+          <input type="text" id="videoCaptionInput" maxlength="160" placeholder="ক্যাপশন বা #হ্যাশট্যাগ লিখুন (ঐচ্ছিক)..." />
+          <input type="text" id="videoSoundInput" maxlength="90" placeholder="সাউন্ড/অডিও নাম (ঐচ্ছিক, যেমন: Original Sound)..." />
+          <div class="hint-text" id="uploadHint">
+            সর্বোচ্চ ৫০ সেকেন্ডের ভিডিও গ্যালারি থেকে আপলোড করা যাবে। Cloudinary Preset যুক্ত থাকলে সবার ফিডে স্থায়ীভাবে উঠবে; না থাকলে লোকাল প্রিভিউ দেখাবে।
+          </div>
         </form>
         <div class="feed-list" id="feed"></div>
       </section>
 
       <section class="view" id="viewDiscover">
         <div class="section-pad">
-          <input class="publish-card" style="margin:0; width:100%;" id="searchInput" placeholder="ক্রিয়েটর বা লিংক খুঁজুন..." />
+          <input class="search-box" id="searchInput" placeholder="ক্রিয়েটর, ক্যাপশন বা #হ্যাশট্যাগ খুঁজুন..." />
+          <div class="tag-row" id="trendingTags">
+            <button class="tag-chip active" data-tag="" type="button">সব</button>
+            <button class="tag-chip" data-tag="#trending" type="button">#trending</button>
+            <button class="tag-chip" data-tag="#music" type="button">#music</button>
+            <button class="tag-chip" data-tag="#probash" type="button">#probash</button>
+            <button class="tag-chip" data-tag="#comedy" type="button">#comedy</button>
+          </div>
           <div id="discoverResults" class="grid-3"></div>
         </div>
       </section>
 
       <section class="view" id="viewInbox">
         <div class="section-pad" id="inboxList">
-          <div class="box-card">আপনার লেভেল, ফলো, লাইক, কমেন্ট ও শেয়ার অ্যাক্টিভিটি এখানে দেখাবে।</div>
+          <div class="box-card">আপনার লেভেল, ফলো, লাইক, কমেন্ট, রিপোর্ট ও শেয়ার অ্যাক্টিভিটি এখানে দেখাবে।</div>
         </div>
       </section>
 
@@ -346,52 +399,37 @@
         <div class="profile-wrap">
           <div class="avatar" id="profileAvatar">★</div>
           <div class="handle" id="profileHandle">@creator</div>
-
+          <div class="bio-text" id="profileBio">Proximade Creator · Short Videos & XP</div>
           <div class="stats">
-            <div class="stat-box">
-              <div class="stat-num" id="statFollowing">0</div>
-              <div class="stat-label">Following</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-num" id="statFollowers">0</div>
-              <div class="stat-label">Followers</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-num" id="statLikes">0</div>
-              <div class="stat-label">Likes</div>
-            </div>
+            <div class="stat-box"><div class="stat-num" id="statFollowing">0</div><div class="stat-label">Following</div></div>
+            <div class="stat-box"><div class="stat-num" id="statFollowers">0</div><div class="stat-label">Followers</div></div>
+            <div class="stat-box"><div class="stat-num" id="statLikes">0</div><div class="stat-label">Likes</div></div>
           </div>
-
           <button class="edit-btn" id="editProfileBtn" type="button">Edit Profile</button>
-
           <div class="level-box" id="profileLevelBox">
             <div class="level-top">
               <span id="levelText">Lv.1 · Lv.2-এ আর 100</span>
               <span id="levelPointsText">100 XP</span>
             </div>
-            <div class="level-track">
-              <div class="level-fill" id="levelBar"></div>
-            </div>
+            <div class="level-track"><div class="level-fill" id="levelBar"></div></div>
           </div>
-
           <div class="profile-tabs">
             <button class="p-tab active" data-ptab="videos" type="button">Videos</button>
             <button class="p-tab" data-ptab="liked" type="button">Liked</button>
             <button class="p-tab" data-ptab="saved" type="button">Saved</button>
             <button class="p-tab" data-ptab="reposts" type="button">Reposts</button>
           </div>
-
           <div class="grid-3" id="profileGrid"></div>
         </div>
       </section>
     </main>
 
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-view="viewHome" type="button">🏠<span>Home</span></button>
-      <button class="nav-btn" data-view="viewDiscover" type="button">🔍<span>Discover</span></button>
+      <button class="nav-btn active" data-view="viewHome" type="button">🏠<span data-i18n="home">Home</span></button>
+      <button class="nav-btn" data-view="viewDiscover" type="button">🔍<span data-i18n="discover">Discover</span></button>
       <button class="plus-btn" id="quickPublishBtn" type="button">+</button>
-      <button class="nav-btn" data-view="viewInbox" type="button">💬<span>Inbox</span></button>
-      <button class="nav-btn" data-view="viewProfile" type="button">👤<span>Profile</span></button>
+      <button class="nav-btn" data-view="viewInbox" type="button">💬<span data-i18n="inbox">Inbox</span></button>
+      <button class="nav-btn" data-view="viewProfile" type="button">👤<span data-i18n="profile">Profile</span></button>
     </nav>
   </div>
 
@@ -401,9 +439,7 @@
         <div style="font-weight:800; font-size:15px;">কমেন্টস</div>
         <button class="pill-btn" id="closeCommentModal" type="button">বন্ধ</button>
       </div>
-      <div class="comment-list" id="commentList">
-        <div class="box-card">লোড হচ্ছে...</div>
-      </div>
+      <div class="comment-list" id="commentList"><div class="box-card">লোড হচ্ছে...</div></div>
       <form class="comment-form" id="commentForm">
         <input type="text" id="commentInput" placeholder="একটি কমেন্ট লিখুন..." maxlength="300" required />
         <button class="primary-btn" id="commentSubmitBtn" type="submit">পাঠান</button>
@@ -413,8 +449,9 @@
 
   <div class="modal-backdrop" id="shareModal">
     <div class="modal-card">
-      <div style="font-weight:800; font-size:15px;">কোথায় শেয়ার করবেন? (+5 পয়েন্ট)</div>
-      <button class="modal-option" data-channel="profile" type="button">নিজের প্রোফাইলে শেয়ার</button>
+      <div style="font-weight:800; font-size:15px;">কোথায় শেয়ার করবেন? (+5 XP)</div>
+      <button class="modal-option" data-channel="profile" type="button">নিজের প্রোফাইলে রিপোস্ট</button>
+      <button class="modal-option" data-channel="copy" type="button">লিংক কপি করুন</button>
       <button class="modal-option" data-channel="whatsapp" type="button">WhatsApp</button>
       <button class="modal-option" data-channel="facebook" type="button">Facebook</button>
       <button class="modal-option" data-channel="messenger" type="button">Messenger</button>
@@ -442,18 +479,25 @@
       measurementId: "G-GYDNJCXXEV"
     };
 
+    // Cloudinary সেটআপ (সবার গ্যালারি ভিডিও স্থায়ীভাবে আপলোড করতে এই দুটো বসান)
+    const CLOUDINARY_CLOUD_NAME = "";
+    const CLOUDINARY_UPLOAD_PRESET = "";
+    const MAX_VIDEO_SECONDS = 50;
+
     const LEVEL_TARGETS = [100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200];
     const INITIAL_WELCOME_POINTS = 100;
-    const SECRET_REWARDS = { publish: 2, firstComment: 2, share: 5, firstFollow: 3, watch20: 4, watch40: 8 };
+    const REWARDS = { publish: 5, firstComment: 2, share: 5, firstFollow: 3, watch20: 4, watch40: 8 };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let currentUser = null, currentHandle = "@creator", feedMode = "foryou", profileTab = "videos";
+    let currentUser = null, currentHandle = "@creator", currentBio = "Proximade Creator · Short Videos & XP";
+    let feedMode = "foryou", profileTab = "videos", activeTag = "";
     let allVideos = [], followingSet = new Set(), sharedSet = new Set(), likedSet = new Set(), savedSet = new Set();
-    let commentedVideos = new Set(), pendingSharePayload = null, activeCommentVideoId = null;
+    let commentedVideos = new Set(), activityLogs = [], pendingSharePayload = null, activeCommentVideoId = null;
     let unsubComments = null, unsubUserDoc = null, unsubFollows = null, engagementsLoadedForUid = null;
+    let globalMuted = true, selectedFile = null, selectedDuration = 0, previewObjectUrl = "";
 
     const watchedMarks = new Map(), followedCreators = new Set();
     const likeBusy = new Set(), followBusy = new Set(), shareBusy = new Set();
@@ -463,7 +507,23 @@
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2300);
+    }
+
+    function pushActivity(text) {
+      activityLogs.unshift(`${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${text}`);
+      activityLogs = activityLogs.slice(0, 30);
+      renderInbox();
+    }
+
+    function renderInbox() {
+      const box = document.getElementById("inboxList");
+      if (!box) return;
+      if (!activityLogs.length) {
+        box.innerHTML = `<div class="box-card">আপনার লেভেল, ফলো, লাইক, কমেন্ট, রিপোর্ট ও শেয়ার অ্যাক্টিভিটি এখানে দেখাবে।</div>`;
+        return;
+      }
+      box.innerHTML = activityLogs.map((item) => `<div class="box-card">${item}</div>`).join("");
     }
 
     function setBtnState(btn, isActive) {
@@ -491,8 +551,7 @@
         return;
       }
       const nextTarget = Math.max(LEVEL_TARGETS[lv] || safePoints * 2, safePoints * 2);
-      const remaining = Math.max(0, nextTarget - safePoints);
-      levelText.textContent = `Lv.${lv} · Lv.${lv + 1}-এ আর ${remaining}`;
+      levelText.textContent = `Lv.${lv} · Lv.${lv + 1}-এ আর ${Math.max(0, nextTarget - safePoints)}`;
       levelBar.style.width = `${Math.max(0, Math.min(100, (safePoints / nextTarget) * 100))}%`;
     }
 
@@ -504,9 +563,9 @@
           await setDoc(userRef, { points: INITIAL_WELCOME_POINTS, followersCount: 0, welcomeBonusGranted: true, createdAt: serverTimestamp(), lastActiveAt: serverTimestamp() }, { merge: true });
           return INITIAL_WELCOME_POINTS;
         }
-        const data = snap.data(), pts = Number(data.points) || 0;
-        if (!data.welcomeBonusGranted && pts < INITIAL_WELCOME_POINTS) {
-          await setDoc(userRef, { points: INITIAL_WELCOME_POINTS, followersCount: Math.max(0, Number(data.followersCount) || 0), welcomeBonusGranted: true, lastActiveAt: serverTimestamp() }, { merge: true });
+        const d = snap.data(), pts = Number(d.points) || 0;
+        if (!d.welcomeBonusGranted && pts < INITIAL_WELCOME_POINTS) {
+          await setDoc(userRef, { points: INITIAL_WELCOME_POINTS, followersCount: Math.max(0, Number(d.followersCount) || 0), welcomeBonusGranted: true, lastActiveAt: serverTimestamp() }, { merge: true });
           return INITIAL_WELCOME_POINTS;
         }
         await setDoc(userRef, { lastActiveAt: serverTimestamp() }, { merge: true });
@@ -514,9 +573,12 @@
       } catch (_) { return INITIAL_WELCOME_POINTS; }
     }
 
-    async function grantHiddenPoints(delta) {
+    async function grantPoints(delta, label = "") {
       if (!currentUser || !delta) return;
-      try { await setDoc(doc(db, "users", currentUser.uid), { points: increment(delta), updatedAt: serverTimestamp() }, { merge: true }); } catch (_) {}
+      try {
+        await setDoc(doc(db, "users", currentUser.uid), { points: increment(delta), updatedAt: serverTimestamp() }, { merge: true });
+        if (label) pushActivity(`${label} (+${delta} XP)`);
+      } catch (_) {}
     }
 
     function watchUser(uid) {
@@ -526,6 +588,7 @@
         renderLevelUI(Number(d.points) || INITIAL_WELCOME_POINTS);
         document.getElementById("statFollowers").textContent = Math.max(0, Number(d.followersCount) || 0);
         if (d.handle) { currentHandle = d.handle; document.getElementById("profileHandle").textContent = d.handle; }
+        if (d.bio) { currentBio = d.bio; document.getElementById("profileBio").textContent = d.bio; }
       }, () => {});
       unsubFollows = onSnapshot(query(collection(db, "follows"), where("followerId", "==", uid)), (snap) => {
         followingSet = new Set();
@@ -559,9 +622,8 @@
 
     async function renderProfileGrid() {
       const grid = document.getElementById("profileGrid");
-      if (!grid) return;
+      if (!grid || !currentUser) return;
       grid.innerHTML = "";
-      if (!currentUser) return;
       let items = [];
       if (profileTab === "videos") items = allVideos.filter((v) => v.authorId === currentUser.uid);
       else if (profileTab === "liked") items = allVideos.filter((v) => likedSet.has(v.id));
@@ -578,8 +640,30 @@
         const tile = document.createElement("div"); tile.className = "grid-tile";
         const vidEl = document.createElement("video"); vidEl.src = v.videoUrl || ""; vidEl.muted = true; vidEl.playsInline = true; vidEl.preload = "metadata";
         tile.appendChild(vidEl);
-        tile.addEventListener("click", () => { switchView("viewHome"); showToast("ভিডিও ফিডে খোলা হয়েছে"); });
+        tile.addEventListener("click", () => { switchView("viewHome"); showToast("ফিডে খোলা হয়েছে"); });
         grid.appendChild(tile);
+      });
+    }
+
+    function renderDiscover(filterText = "") {
+      const box = document.getElementById("discoverResults");
+      if (!box) return;
+      const q = filterText.trim().toLowerCase();
+      const filtered = allVideos.filter((v) => {
+        const cap = String(v.caption || "").toLowerCase();
+        const auth = String(v.authorHandle || v.authorId || "").toLowerCase();
+        const matchQ = !q || cap.includes(q) || auth.includes(q);
+        const matchTag = !activeTag || cap.includes(activeTag.toLowerCase());
+        return matchQ && matchTag;
+      });
+      if (!filtered.length) { box.innerHTML = `<div class="box-card" style="grid-column:1/-1;">কিছু পাওয়া যায়নি।</div>`; return; }
+      box.innerHTML = "";
+      filtered.forEach((v) => {
+        const tile = document.createElement("div"); tile.className = "grid-tile";
+        const vid = document.createElement("video"); vid.src = v.videoUrl || ""; vid.muted = true; vid.playsInline = true; vid.preload = "metadata";
+        tile.appendChild(vid);
+        tile.addEventListener("click", () => switchView("viewHome"));
+        box.appendChild(tile);
       });
     }
 
@@ -601,7 +685,7 @@
           item.append(author, text); listEl.appendChild(item);
         });
         listEl.scrollTop = listEl.scrollHeight;
-      }, () => { listEl.innerHTML = `<div class="box-card">কমেন্ট লোড করা যায়নি (Firestore Rules চেক করুন)।</div>`; });
+      }, () => { listEl.innerHTML = `<div class="box-card">কমেন্ট লোড করা যায়নি।</div>`; });
     }
 
     function closeCommentModal() {
@@ -613,21 +697,34 @@
     document.getElementById("commentModal").addEventListener("click", (e) => { if (e.target.id === "commentModal") closeCommentModal(); });
     document.getElementById("commentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser || !activeCommentVideoId) return showToast("সাইন-ইন চলছে, অপেক্ষা করুন");
+      if (!currentUser || !activeCommentVideoId) return showToast("সাইন-ইন চলছে");
       const input = document.getElementById("commentInput"), btn = document.getElementById("commentSubmitBtn"), text = input.value.trim();
       if (!text) return;
       const vid = activeCommentVideoId; btn.disabled = true;
       try {
         await addDoc(collection(db, "videos", vid, "comments"), { authorId: currentUser.uid, authorHandle: currentHandle, text, createdAt: serverTimestamp() });
         try { await setDoc(doc(db, "videos", vid), { commentsCount: increment(1) }, { merge: true }); } catch (_) {}
-        if (!commentedVideos.has(vid)) { commentedVideos.add(vid); await grantHiddenPoints(SECRET_REWARDS.firstComment); }
+        if (!commentedVideos.has(vid)) { commentedVideos.add(vid); await grantPoints(REWARDS.firstComment, "কমেন্ট সাপোর্ট"); }
         input.value = ""; showToast("কমেন্ট পাঠানো হয়েছে");
       } catch (_) { showToast("কমেন্ট সেভ করা যায়নি"); } finally { btn.disabled = false; }
     });
 
+    const autoPlayObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const v = entry.target;
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+          v.muted = globalMuted;
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      });
+    }, { threshold: [0.65] });
+
     function renderFeed() {
       const feedEl = document.getElementById("feed");
       if (!feedEl) return;
+      autoPlayObserver.disconnect();
       feedEl.innerHTML = "";
       const list = feedMode === "following" ? allVideos.filter((v) => followingSet.has(v.authorId)) : allVideos;
       if (!list.length) { feedEl.innerHTML = `<div class="box-card">${feedMode === "following" ? "আপনি এখনো কাউকে ফলো করেননি।" : "কোনো ভিডিও নেই।"}</div>`; return; }
@@ -636,7 +733,54 @@
         const vid = data.id, authorId = String(data.authorId || ""), videoUrl = String(data.videoUrl || "");
         const card = document.createElement("article"); card.className = "video-card";
         const stage = document.createElement("div"); stage.className = "video-stage";
-        const video = document.createElement("video"); video.src = videoUrl; video.controls = true; video.playsInline = true;
+
+        const heartBurst = document.createElement("div"); heartBurst.className = "heart-burst"; heartBurst.textContent = "♥";
+
+        const topOverlay = document.createElement("div"); topOverlay.className = "top-overlay";
+        const durLabel = data.duration ? `${Math.ceil(data.duration)}s` : "≤50s";
+        const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = `${data.isLocalPreview ? "Local Preview" : "Proximade"} · ${durLabel}`;
+
+        const overlayActions = document.createElement("div"); overlayActions.className = "overlay-actions";
+        const muteBtn = document.createElement("button"); muteBtn.className = "mini-btn"; muteBtn.type = "button"; muteBtn.textContent = globalMuted ? "🔇" : "🔊";
+        muteBtn.addEventListener("click", () => {
+          globalMuted = !globalMuted;
+          document.querySelectorAll("video").forEach((v) => { v.muted = globalMuted; });
+          muteBtn.textContent = globalMuted ? "🔇" : "🔊";
+        });
+
+        const reportBtn = document.createElement("button"); reportBtn.className = "mini-btn"; reportBtn.type = "button"; reportBtn.textContent = "🚩";
+        reportBtn.addEventListener("click", async () => {
+          if (!currentUser) return;
+          try { await addDoc(collection(db, "reports"), { videoId: vid, reporterId: currentUser.uid, createdAt: serverTimestamp() }); } catch (_) {}
+          pushActivity("ভিডিও রিপোর্ট করা হয়েছে");
+          showToast("রিপোর্ট জমা হয়েছে");
+        });
+        overlayActions.append(muteBtn, reportBtn);
+
+        if (currentUser && currentUser.uid === authorId && !data.isLocalPreview) {
+          const delBtn = document.createElement("button"); delBtn.className = "mini-btn"; delBtn.type = "button"; delBtn.textContent = "🗑";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm("এই ভিডিওটি ডিলিট করতে চান?")) return;
+            try { await deleteDoc(doc(db, "videos", vid)); showToast("ভিডিও ডিলিট হয়েছে"); } catch (_) { showToast("ডিলিট করা যায়নি"); }
+          });
+          overlayActions.append(delBtn);
+        }
+        topOverlay.append(badge, overlayActions);
+
+        const video = document.createElement("video"); video.src = videoUrl; video.controls = true; video.playsInline = true; video.loop = true; video.muted = globalMuted;
+        autoPlayObserver.observe(video);
+
+        let lastTap = 0;
+        stage.addEventListener("click", (e) => {
+          if (e.target.closest("button, video")) return;
+          const now = Date.now();
+          if (now - lastTap < 320) {
+            heartBurst.classList.add("show");
+            setTimeout(() => heartBurst.classList.remove("show"), 450);
+            if (!likedSet.has(vid)) likeBtn.click();
+          }
+          lastTap = now;
+        });
 
         let maxSec = 0;
         const watchKey = currentUser ? `${vid}_${currentUser.uid}` : null;
@@ -646,16 +790,16 @@
           maxSec = video.currentTime;
           const mark = watchedMarks.get(watchKey) || { w20: false, w40: false };
           try {
-            if (maxSec >= 20 && !mark.w20) { mark.w20 = true; watchedMarks.set(watchKey, mark); await setDoc(engRef, { userId: currentUser.uid, watch20: true, updatedAt: serverTimestamp() }, { merge: true }); await grantHiddenPoints(SECRET_REWARDS.watch20); }
-            if (maxSec >= 40 && !mark.w40) { mark.w40 = true; watchedMarks.set(watchKey, mark); await setDoc(engRef, { userId: currentUser.uid, watch40: true, updatedAt: serverTimestamp() }, { merge: true }); await grantHiddenPoints(SECRET_REWARDS.watch40); }
+            if (maxSec >= 20 && !mark.w20) { mark.w20 = true; watchedMarks.set(watchKey, mark); await setDoc(engRef, { userId: currentUser.uid, watch20: true, updatedAt: serverTimestamp() }, { merge: true }); await grantPoints(REWARDS.watch20, "২০ সেকেন্ড দেখা"); }
+            if (maxSec >= 40 && !mark.w40) { mark.w40 = true; watchedMarks.set(watchKey, mark); await setDoc(engRef, { userId: currentUser.uid, watch40: true, updatedAt: serverTimestamp() }, { merge: true }); await grantPoints(REWARDS.watch40, "৪০ সেকেন্ড দেখা"); }
           } catch (_) {}
         });
 
         const rail = document.createElement("div"); rail.className = "rail";
-        const likeBtn = document.createElement("button"); likeBtn.className = "rail-btn"; likeBtn.textContent = "♥"; setBtnState(likeBtn, likedSet.has(vid));
+        const likeBtn = document.createElement("button"); likeBtn.className = "rail-btn"; likeBtn.type = "button"; likeBtn.textContent = "♥"; setBtnState(likeBtn, likedSet.has(vid));
         const likeCount = document.createElement("div"); likeCount.className = "rail-count"; likeCount.textContent = Math.max(0, Number(data.likesCount) || 0);
         likeBtn.addEventListener("click", async () => {
-          if (!currentUser || !engRef) return showToast("আগে সাইন-ইন সম্পন্ন হচ্ছে...");
+          if (!currentUser || !engRef) return showToast("সাইন-ইন চলছে");
           const key = `${vid}_${currentUser.uid}`; if (likeBusy.has(key)) return; likeBusy.add(key); likeBtn.disabled = true;
           try {
             const videoRef = doc(db, "videos", vid), snap = await getDoc(engRef), isLiked = snap.exists() && snap.data().liked === true;
@@ -667,6 +811,7 @@
               await setDoc(engRef, { userId: currentUser.uid, liked: true, updatedAt: serverTimestamp() }, { merge: true });
               likedSet.add(vid); setBtnState(likeBtn, true);
               try { await setDoc(videoRef, { likesCount: increment(1) }, { merge: true }); likeCount.textContent = Number(likeCount.textContent || 0) + 1; } catch (_) {}
+              pushActivity("ভিডিওতে লাইক দিয়েছেন");
             }
           } catch (_) { showToast("লাইক সেভ করা যায়নি"); } finally { likeBusy.delete(key); likeBtn.disabled = false; }
         });
@@ -675,32 +820,33 @@
         commentBtn.addEventListener("click", () => openCommentModal(vid));
         const commentCount = document.createElement("div"); commentCount.className = "rail-count"; commentCount.textContent = Math.max(0, Number(data.commentsCount) || 0);
 
-        const saveBtn = document.createElement("button"); saveBtn.className = "rail-btn save-btn"; saveBtn.textContent = "🔖"; setBtnState(saveBtn, savedSet.has(vid));
+        const saveBtn = document.createElement("button"); saveBtn.className = "rail-btn save-btn"; saveBtn.type = "button"; saveBtn.textContent = "🔖"; setBtnState(saveBtn, savedSet.has(vid));
         saveBtn.addEventListener("click", async () => {
           if (!currentUser || !engRef) return;
           const next = !savedSet.has(vid);
-          try { await setDoc(engRef, { userId: currentUser.uid, saved: next, updatedAt: serverTimestamp() }, { merge: true }); if (next) savedSet.add(vid); else savedSet.delete(vid); setBtnState(saveBtn, next); showToast(next ? "Saved" : "Removed from Saved"); } catch (_) { showToast("সেভ করতে সমস্যা হয়েছে"); }
+          try { await setDoc(engRef, { userId: currentUser.uid, saved: next, updatedAt: serverTimestamp() }, { merge: true }); if (next) savedSet.add(vid); else savedSet.delete(vid); setBtnState(saveBtn, next); showToast(next ? "Saved" : "Removed"); } catch (_) {}
         });
 
         const isShared = sharedSet.has(vid);
-        const shareBtn = document.createElement("button"); shareBtn.className = "rail-btn share-btn"; shareBtn.textContent = isShared ? "✓" : "⤴"; shareBtn.disabled = isShared; setBtnState(shareBtn, isShared);
+        const shareBtn = document.createElement("button"); shareBtn.className = "rail-btn share-btn"; shareBtn.type = "button"; shareBtn.textContent = isShared ? "✓" : "⤴"; shareBtn.disabled = isShared; setBtnState(shareBtn, isShared);
         const shareCount = document.createElement("div"); shareCount.className = "rail-count"; shareCount.textContent = Math.max(0, Number(data.sharesCount) || 0);
         shareBtn.addEventListener("click", () => { if (!currentUser || sharedSet.has(vid)) return; pendingSharePayload = { vid, videoUrl, shareBtn, shareCount }; document.getElementById("shareModal").classList.add("open"); });
 
         rail.append(likeBtn, likeCount, commentBtn, commentCount, saveBtn, shareBtn, shareCount);
-        stage.append(video, rail);
+        stage.append(topOverlay, heartBurst, video, rail);
 
         const meta = document.createElement("div"); meta.className = "video-meta";
+        const metaTop = document.createElement("div"); metaTop.className = "meta-top";
         const creatorInfo = document.createElement("div"); creatorInfo.className = "creator-info";
-        const handleEl = document.createElement("div"); handleEl.className = "creator-handle"; handleEl.textContent = `@${authorId ? authorId.slice(0, 8) : "creator"}`;
-        const urlEl = document.createElement("div"); urlEl.className = "video-url-sub"; urlEl.textContent = videoUrl;
-        creatorInfo.append(handleEl, urlEl); meta.appendChild(creatorInfo);
+        const handleEl = document.createElement("div"); handleEl.className = "creator-handle"; handleEl.textContent = data.authorHandle || `@${authorId ? authorId.slice(0, 8) : "creator"}`;
+        const capEl = document.createElement("div"); capEl.className = "video-caption"; capEl.textContent = data.caption || "গ্যালারি ভিডিও · Proximade";
+        creatorInfo.append(handleEl, capEl);
 
-        const followBtn = document.createElement("button"); followBtn.className = "follow-btn";
+        const followBtn = document.createElement("button"); followBtn.className = "follow-btn"; followBtn.type = "button";
         const creatorRef = authorId ? doc(db, "users", authorId) : null;
         if (!authorId || (currentUser && currentUser.uid === authorId)) { followBtn.disabled = true; followBtn.textContent = "নিজের ভিডিও"; }
         else {
-          const isFollowing = followingSet.has(authorId); followBtn.classList.toggle("following", isFollowing); followBtn.textContent = isFollowing ? "ফলোয়িং · আনফলো" : "ফলো";
+          const isFollowing = followingSet.has(authorId); followBtn.classList.toggle("following", isFollowing); followBtn.textContent = isFollowing ? "ফলোয়িং" : "ফলো";
           followBtn.addEventListener("click", async () => {
             if (!currentUser || !creatorRef) return;
             const key = `${currentUser.uid}_${authorId}`; if (followBusy.has(key)) return; followBusy.add(key); followBtn.disabled = true;
@@ -711,17 +857,139 @@
                 try { const cSnap = await getDoc(creatorRef); const next = Math.max(0, (Number(cSnap.data()?.followersCount) || 0) - 1); await setDoc(creatorRef, { followersCount: next, updatedAt: serverTimestamp() }, { merge: true }); } catch (_) {}
               } else {
                 await setDoc(fRef, { followerId: currentUser.uid, followingId: authorId, createdAt: serverTimestamp() });
-                followingSet.add(authorId); followBtn.classList.add("following"); followBtn.textContent = "ফলোয়িং · আনফলো";
+                followingSet.add(authorId); followBtn.classList.add("following"); followBtn.textContent = "ফলোয়িং";
                 try { await setDoc(creatorRef, { followersCount: increment(1), updatedAt: serverTimestamp() }, { merge: true }); } catch (_) {}
-                if (!followedCreators.has(authorId)) { followedCreators.add(authorId); await grantHiddenPoints(SECRET_REWARDS.firstFollow); }
+                if (!followedCreators.has(authorId)) { followedCreators.add(authorId); await grantPoints(REWARDS.firstFollow, "নতুন ফলো"); }
               }
             } catch (_) { showToast("ফলো আপডেট করা যায়নি"); } finally { followBusy.delete(key); followBtn.disabled = false; }
           });
         }
-        meta.appendChild(followBtn); card.append(stage, meta); feedEl.appendChild(card);
+        metaTop.append(creatorInfo, followBtn);
+
+        const soundBar = document.createElement("div"); soundBar.className = "sound-bar";
+        soundBar.textContent = `🎵 ${data.soundTitle || "Original Sound · Proximade"}`;
+        meta.append(metaTop, soundBar);
+
+        card.append(stage, meta); feedEl.appendChild(card);
       });
     }
 
+    function getVideoDuration(file) {
+      return new Promise((resolve, reject) => {
+        const tempVideo = document.createElement("video");
+        tempVideo.preload = "metadata";
+        const url = URL.createObjectURL(file);
+        tempVideo.onloadedmetadata = () => { URL.revokeObjectURL(url); resolve(Number(tempVideo.duration) || 0); };
+        tempVideo.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Metadata error")); };
+        tempVideo.src = url;
+      });
+    }
+
+    function clearSelectedFile() {
+      selectedFile = null; selectedDuration = 0;
+      if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = ""; }
+      document.getElementById("galleryVideoInput").value = "";
+      document.getElementById("fileLabelText").textContent = "📁 গ্যালারি থেকে ভিডিও বাছুন (≤50s)";
+      const box = document.getElementById("previewBox");
+      const pv = document.getElementById("previewVideo");
+      pv.removeAttribute("src"); box.classList.remove("show");
+    }
+
+    document.getElementById("galleryVideoInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return clearSelectedFile();
+      try {
+        const dur = await getVideoDuration(file);
+        if (dur > MAX_VIDEO_SECONDS) {
+          clearSelectedFile();
+          return showToast(`সর্বোচ্চ ${MAX_VIDEO_SECONDS} সেকেন্ডের ভিডিও আপলোড করা যাবে`);
+        }
+        selectedFile = file; selectedDuration = dur;
+        if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = URL.createObjectURL(file);
+        const pv = document.getElementById("previewVideo");
+        pv.src = previewObjectUrl;
+        document.getElementById("previewBox").classList.add("show");
+        document.getElementById("fileLabelText").textContent = `🎬 ${file.name.slice(0, 22)} (${Math.ceil(dur)}s)`;
+      } catch (_) {
+        clearSelectedFile();
+        showToast("ভিডিওর সময় যাচাই করা যায়নি");
+      }
+    });
+
+    function uploadToCloudinary(file) {
+      if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
+        return Promise.resolve({ url: URL.createObjectURL(file), isLocalPreview: true });
+      }
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+        fd.append("resource_type", "video");
+
+        const wrap = document.getElementById("uploadProgressWrap");
+        const fill = document.getElementById("uploadProgressFill");
+        wrap.classList.add("show"); fill.style.width = "10%";
+
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) fill.style.width = `${Math.min(96, Math.round((ev.loaded / ev.total) * 100))}%`;
+        };
+        xhr.onload = () => {
+          wrap.classList.remove("show"); fill.style.width = "0%";
+          if (xhr.status >= 200 && xhr.status < 300) {
+            const res = JSON.parse(xhr.responseText || "{}");
+            if (res.secure_url) return resolve({ url: res.secure_url, isLocalPreview: false });
+          }
+          reject(new Error("Cloudinary upload failed"));
+        };
+        xhr.onerror = () => { wrap.classList.remove("show"); fill.style.width = "0%"; reject(new Error("Network error")); };
+        xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`);
+        xhr.send(fd);
+      });
+    }
+
+    document.getElementById("publishForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return showToast("সাইন-ইন চলছে");
+      if (!selectedFile) return showToast("আগে গ্যালারি থেকে একটি ভিডিও বাছুন");
+      if (selectedDuration > MAX_VIDEO_SECONDS) return showToast(`সর্বোচ্চ ${MAX_VIDEO_SECONDS} সেকেন্ডের ভিডিও আপলোড করা যাবে`);
+
+      const btn = document.getElementById("publishBtn");
+      const capInput = document.getElementById("videoCaptionInput");
+      const soundInput = document.getElementById("videoSoundInput");
+      btn.disabled = true; showToast("ভিডিও আপলোড হচ্ছে...");
+
+      try {
+        const uploaded = await uploadToCloudinary(selectedFile);
+        const payload = {
+          authorId: currentUser.uid,
+          authorHandle: currentHandle,
+          caption: capInput.value.trim(),
+          soundTitle: soundInput.value.trim() || "Original Sound · Proximade",
+          duration: Math.ceil(selectedDuration),
+          videoUrl: uploaded.url,
+          isLocalPreview: uploaded.isLocalPreview,
+          likesCount: 0, commentsCount: 0, sharesCount: 0,
+          createdAt: serverTimestamp()
+        };
+
+        if (!uploaded.isLocalPreview) {
+          await addDoc(collection(db, "videos"), payload);
+        } else {
+          allVideos = [{ id: `local_${Date.now()}`, ...payload }, ...allVideos];
+          renderFeed(); renderDiscover(document.getElementById("searchInput").value); renderProfileGrid();
+        }
+
+        await grantPoints(REWARDS.publish, "ভিডিও পাবলিশ");
+        clearSelectedFile(); capInput.value = ""; soundInput.value = "";
+        showToast(uploaded.isLocalPreview ? "লোকাল প্রিভিউ যুক্ত হয়েছে" : "ভিডিও পাবলিশ হয়েছে");
+      } catch (_) {
+        showToast("আপলোড ব্যর্থ হয়েছে (Cloudinary Preset চেক করুন)");
+      } finally { btn.disabled = false; }
+    });
+
+    // Share Modal
     document.getElementById("closeShareModal").addEventListener("click", () => { pendingSharePayload = null; document.getElementById("shareModal").classList.remove("open"); });
     document.querySelectorAll(".modal-option").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -730,54 +998,75 @@
         if (!payload || !currentUser) return;
         const key = `${payload.vid}_${currentUser.uid}`; if (shareBusy.has(key) || sharedSet.has(payload.vid)) return; shareBusy.add(key); payload.shareBtn.disabled = true;
         try {
-          const engRef = doc(db, "videos", payload.vid, "engagements", currentUser.uid), snap = await getDoc(engRef);
-          if (snap.exists() && snap.data().shared === true) { sharedSet.add(payload.vid); payload.shareBtn.textContent = "✓"; setBtnState(payload.shareBtn, true); return; }
-          const encodedUrl = encodeURIComponent(payload.videoUrl), encodedText = encodeURIComponent(`Proximade ভিডিও দেখুন: ${payload.videoUrl}`);
-          if (channel === "profile") { try { await setDoc(doc(db, "users", currentUser.uid, "reposts", payload.vid), { videoId: payload.vid, videoUrl: payload.videoUrl, sharedAt: serverTimestamp() }, { merge: true }); } catch (_) {} }
-          else {
-            navigator.clipboard?.writeText(payload.videoUrl).catch(() => {});
-            const links = { whatsapp: `https://wa.me/?text=${encodedText}`, facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, messenger: `https://www.facebook.com/dialog/send?link=${encodedUrl}&app_id=360691738000&redirect_uri=${encodedUrl}` };
+          const engRef = doc(db, "videos", payload.vid, "engagements", currentUser.uid);
+          if (channel === "profile") {
+            try { await setDoc(doc(db, "users", currentUser.uid, "reposts", payload.vid), { videoId: payload.vid, videoUrl: payload.videoUrl, sharedAt: serverTimestamp() }, { merge: true }); } catch (_) {}
+          } else if (channel === "copy") {
+            await navigator.clipboard?.writeText(location.href).catch(() => {});
+            showToast("লিংক কপি হয়েছে");
+          } else {
+            navigator.clipboard?.writeText(location.href).catch(() => {});
+            const u = encodeURIComponent(location.href), t = encodeURIComponent("Proximade ভিডিও দেখুন");
+            const links = { whatsapp: `https://wa.me/?text=${t}%20${u}`, facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`, messenger: `https://www.facebook.com/dialog/send?link=${u}&app_id=360691738000&redirect_uri=${u}` };
             if (links[channel]) window.open(links[channel], "_blank", "noopener,noreferrer");
           }
-          await setDoc(engRef, { userId: currentUser.uid, shared: true, sharedChannel: channel, sharedAt: serverTimestamp(), updatedAt: serverTimestamp() }, { merge: true });
+          try { await setDoc(engRef, { userId: currentUser.uid, shared: true, sharedChannel: channel, updatedAt: serverTimestamp() }, { merge: true }); } catch (_) {}
           try { await setDoc(doc(db, "videos", payload.vid), { sharesCount: increment(1) }, { merge: true }); payload.shareCount.textContent = Number(payload.shareCount.textContent || 0) + 1; } catch (_) {}
-          sharedSet.add(payload.vid); payload.shareBtn.textContent = "✓"; setBtnState(payload.shareBtn, true); await grantHiddenPoints(SECRET_REWARDS.share); showToast("শেয়ার সম্পন্ন · +5 পয়েন্ট");
-        } catch (_) { payload.shareBtn.disabled = false; showToast("শেয়ার সেভ করা যায়নি"); } finally { shareBusy.delete(key); pendingSharePayload = null; }
+          sharedSet.add(payload.vid); payload.shareBtn.textContent = "✓"; setBtnState(payload.shareBtn, true);
+          await grantPoints(REWARDS.share, "শেয়ার/রিপোস্ট");
+        } catch (_) { payload.shareBtn.disabled = false; } finally { shareBusy.delete(key); pendingSharePayload = null; }
       });
     });
 
-    document.getElementById("publishForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUser) return showToast("সাইন-ইন চলছে, একটু অপেক্ষা করুন");
-      const input = document.getElementById("videoUrlInput"), btn = document.getElementById("publishBtn"), url = input.value.trim();
-      if (!url) return; btn.disabled = true;
-      try {
-        await addDoc(collection(db, "videos"), { authorId: currentUser.uid, videoUrl: url, likesCount: 0, commentsCount: 0, sharesCount: 0, createdAt: serverTimestamp() });
-        await grantHiddenPoints(SECRET_REWARDS.publish); input.value = ""; showToast("ভিডিও পাবলিশ হয়েছে");
-      } catch (_) { showToast("ভিডিও পাবলিশ করা যায়নি"); } finally { btn.disabled = false; }
-    });
-
+    // Navigation & Controls
     function switchView(viewId) {
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === viewId));
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === viewId));
       if (viewId === "viewProfile") renderProfileGrid();
+      if (viewId === "viewDiscover") renderDiscover(document.getElementById("searchInput").value);
     }
     document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
-    document.getElementById("quickPublishBtn").addEventListener("click", () => { switchView("viewHome"); document.getElementById("videoUrlInput").focus(); });
+    document.getElementById("quickPublishBtn").addEventListener("click", () => { switchView("viewHome"); document.getElementById("galleryVideoInput").click(); });
     document.getElementById("tabForYou").addEventListener("click", () => { feedMode = "foryou"; document.getElementById("tabForYou").classList.add("active"); document.getElementById("tabFollowing").classList.remove("active"); renderFeed(); });
     document.getElementById("tabFollowing").addEventListener("click", () => { feedMode = "following"; document.getElementById("tabFollowing").classList.add("active"); document.getElementById("tabForYou").classList.remove("active"); renderFeed(); });
     document.querySelectorAll(".p-tab").forEach((tab) => tab.addEventListener("click", () => { profileTab = tab.dataset.ptab; document.querySelectorAll(".p-tab").forEach((t) => t.classList.toggle("active", t === tab)); renderProfileGrid(); }));
+    document.getElementById("searchInput").addEventListener("input", (e) => renderDiscover(e.target.value));
+    document.querySelectorAll(".tag-chip").forEach((chip) => chip.addEventListener("click", () => {
+      activeTag = chip.dataset.tag || "";
+      document.querySelectorAll(".tag-chip").forEach((c) => c.classList.toggle("active", c === chip));
+      renderDiscover(document.getElementById("searchInput").value);
+    }));
+
+    document.getElementById("langBtn").addEventListener("click", (e) => {
+      const next = e.target.textContent === "BN" ? "EN" : "BN";
+      e.target.textContent = next;
+      document.getElementById("publishBtn").textContent = next === "BN" ? "পাবলিশ" : "Publish";
+      if (!selectedFile) document.getElementById("fileLabelText").textContent = next === "BN" ? "📁 গ্যালারি থেকে ভিডিও বাছুন (≤50s)" : "📁 Pick Video (≤50s)";
+      const labels = next === "BN"
+        ? { home: "Home", discover: "Discover", inbox: "Inbox", profile: "Profile" }
+        : { home: "Home", discover: "Explore", inbox: "Activity", profile: "Me" };
+      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = labels[el.dataset.i18n] || el.textContent; });
+      showToast(next === "BN" ? "বাংলা মোড" : "English mode");
+    });
+
     document.getElementById("editProfileBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      const nextHandle = prompt("নতুন হ্যান্ডেল লিখুন (যেমন @alinur):");
+      const nextHandle = prompt("নতুন হ্যান্ডেল লিখুন (যেমন @alinur):", currentHandle);
       if (!nextHandle || !nextHandle.trim()) return;
       const clean = nextHandle.trim().startsWith("@") ? nextHandle.trim() : `@${nextHandle.trim()}`;
-      try { await setDoc(doc(db, "users", currentUser.uid), { handle: clean, updatedAt: serverTimestamp() }, { merge: true }); showToast("প্রোফাইল আপডেট হয়েছে"); } catch (_) { showToast("প্রোফাইল আপডেট করা যায়নি"); }
+      const nextBio = prompt("ছোট বায়ো লিখুন:", currentBio) ?? currentBio;
+      try {
+        await setDoc(doc(db, "users", currentUser.uid), { handle: clean, bio: nextBio.trim(), updatedAt: serverTimestamp() }, { merge: true });
+        currentHandle = clean; currentBio = nextBio.trim();
+        showToast("প্রোফাইল আপডেট হয়েছে");
+      } catch (_) { showToast("প্রোফাইল আপডেট করা যায়নি"); }
     });
 
     onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc")), async (snap) => {
-      allVideos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      renderFeed();
+      const cloudVideos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const localOnly = allVideos.filter((v) => String(v.id).startsWith("local_"));
+      allVideos = [...localOnly, ...cloudVideos];
+      renderFeed(); renderDiscover(document.getElementById("searchInput").value);
       if (currentUser) await loadUserEngagements(currentUser.uid, true);
     }, () => renderFeed());
 
