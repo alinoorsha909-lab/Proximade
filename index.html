@@ -1077,7 +1077,7 @@
       if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) return Promise.resolve({ url: URL.createObjectURL(file), isLocalPreview: true });
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest(), fd = new FormData();
-        fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET); fd.append("resource_type", "video");
+        fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
         const wrap = document.getElementById("uploadProgressWrap"), fill = document.getElementById("uploadProgressFill");
         wrap.classList.add("show"); fill.style.width = "10%";
         xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) fill.style.width = `${Math.min(96, Math.round((ev.loaded / ev.total) * 100))}%`; };
