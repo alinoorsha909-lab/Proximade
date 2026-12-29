@@ -1,25 +1,24 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>proximade</title>
+  <title>PROXIMADE</title>
   <style>
     :root {
-      --bg: #09090c;
-      --surface: #141419;
-      --surface-2: #1c1c24;
-      --border: #2c2c38;
+      --bg: #07070a;
+      --surface: #121218;
+      --surface-2: #1b1b24;
+      --border: rgba(255, 255, 255, 0.14);
       --text: #ffffff;
-      --muted: #a1a1b0;
-      --accent: #e11d48;
-      --accent-2: #ff4d5a;
-      --gold: #f59e0b;
-      --cyan: #0ea5e9;
+      --muted: #a1a1b2;
+      --accent: #fe2c55;
+      --cyan: #25f4ee;
+      --gold: #f5b942;
       --ok: #10b981;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       height: 100%;
       background: var(--bg);
@@ -36,8 +35,8 @@
       flex-direction: column;
       background: var(--bg);
       position: relative;
-      border-left: 1px solid #16161d;
-      border-right: 1px solid #16161d;
+      border-left: 1px solid #171720;
+      border-right: 1px solid #171720;
     }
 
     .topbar {
@@ -46,12 +45,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(9, 9, 12, 0.94);
-      border-bottom: 1px solid #1d1d26;
+      background: rgba(7, 7, 10, 0.94);
+      border-bottom: 1px solid #1d1d28;
       z-index: 20;
       flex-shrink: 0;
     }
-    .brand { font-weight: 900; font-size: 18px; letter-spacing: 0.3px; }
+    .brand { font-weight: 900; font-size: 16px; letter-spacing: 1.4px; }
     .feed-tabs { display: flex; gap: 14px; font-size: 14px; font-weight: 700; }
     .feed-tab {
       background: none; border: none; color: var(--muted); cursor: pointer;
@@ -60,11 +59,11 @@
     .feed-tab.active { color: #fff; }
     .feed-tab.active::after {
       content: ""; position: absolute; left: 0; right: 0; bottom: -2px;
-      height: 2px; background: var(--accent-2); border-radius: 2px;
+      height: 2px; background: linear-gradient(90deg, var(--cyan), var(--accent)); border-radius: 2px;
     }
     .pill-btn {
       background: var(--surface-2); color: #fff; border: 1px solid var(--border);
-      border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
     .views { flex: 1; overflow: hidden; position: relative; }
@@ -98,9 +97,9 @@
 
     .heart-burst {
       position: absolute; inset: 0; display: grid; place-items: center;
-      pointer-events: none; z-index: 6; font-size: 74px; opacity: 0;
+      pointer-events: none; z-index: 6; font-size: 76px; opacity: 0; color: var(--accent);
       transform: scale(0.5); transition: transform 0.25s ease, opacity 0.35s ease;
-      text-shadow: 0 6px 28px rgba(225, 29, 72, 0.85);
+      text-shadow: 0 6px 28px rgba(254, 44, 85, 0.85);
     }
     .heart-burst.show { opacity: 1; transform: scale(1.08); }
 
@@ -110,52 +109,52 @@
       pointer-events: none; z-index: 4; gap: 6px;
     }
     .badge {
-      background: rgba(9, 9, 12, 0.75); border: 1px solid rgba(255,255,255,0.16);
-      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(7, 7, 10, 0.78); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--gold);
     }
     .overlay-actions { display: flex; gap: 6px; pointer-events: auto; }
     .mini-btn {
-      background: rgba(9, 9, 12, 0.8); color: #fff;
-      border: 1px solid rgba(255,255,255,0.22); border-radius: 999px;
-      padding: 5px 9px; font-size: 11px; cursor: pointer; font-weight: 600;
+      background: rgba(7, 7, 10, 0.82); color: #fff;
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 9px; font-size: 11px; cursor: pointer; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px;
     }
 
+    /* TikTok Right Rail */
     .rail {
-      position: absolute; right: 10px; bottom: 18px;
-      display: flex; flex-direction: column; align-items: center; gap: 11px; z-index: 5;
+      position: absolute; right: 10px; bottom: 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 5;
     }
+    .rail-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .rail-btn {
-      width: 44px; height: 44px; border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(15, 15, 20, 0.86); color: #fff; font-size: 17px;
-      cursor: pointer; display: grid; place-items: center;
-      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(16, 16, 22, 0.84); backdrop-filter: blur(10px);
+      color: #fff; cursor: pointer; display: grid; place-items: center;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.55));
     }
-    .rail-btn:active { transform: scale(0.92); }
-    .rail-btn.active, .rail-btn[aria-pressed="true"] {
-      background: #e11d48 !important; border-color: #ff4d5a !important;
-    }
-    .rail-btn.save-btn {
-      border-radius: 14px; border-color: rgba(251, 191, 36, 0.45);
-      background: linear-gradient(160deg, rgba(39, 30, 14, 0.92), rgba(16, 16, 22, 0.92));
+    .rail-btn svg { width: 24px; height: 24px; fill: currentColor; }
+    .rail-btn:active { transform: scale(0.9); }
+    .rail-btn.like-btn.active, .rail-btn.like-btn[aria-pressed="true"] {
+      color: var(--accent); border-color: var(--accent); background: rgba(254, 44, 85, 0.2);
     }
     .rail-btn.save-btn.active, .rail-btn.save-btn[aria-pressed="true"] {
-      background: linear-gradient(135deg, var(--gold), #ea580c) !important;
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.55);
-    }
-    .rail-btn.share-btn {
-      border-radius: 16px 6px 16px 16px; border-color: rgba(56, 189, 248, 0.45);
-      background: linear-gradient(160deg, rgba(14, 32, 48, 0.92), rgba(16, 16, 22, 0.92));
+      color: var(--gold); border-color: var(--gold); background: rgba(245, 185, 66, 0.2);
     }
     .rail-btn.share-btn.active, .rail-btn.share-btn[aria-pressed="true"] {
-      background: linear-gradient(135deg, var(--accent), var(--cyan)) !important;
-      box-shadow: 0 0 16px rgba(225, 29, 72, 0.5);
+      color: var(--cyan); border-color: var(--cyan); background: rgba(37, 244, 238, 0.18);
     }
-    .rail-count { font-size: 11px; color: #fff; text-align: center; margin-top: -7px; font-weight: 700; }
+    .rail-count { font-size: 11px; color: #fff; text-align: center; font-weight: 800; }
+    .disc {
+      width: 40px; height: 40px; border-radius: 50%; margin-top: 2px;
+      background: radial-gradient(circle, #14161c 24%, #2c313d 48%, #090a0d 75%);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      animation: spin 6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .video-meta {
-      padding: 12px; display: flex; flex-direction: column; gap: 8px;
-    }
+    .video-meta { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .meta-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .creator-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .creator-handle { font-weight: 800; font-size: 14px; }
@@ -165,15 +164,14 @@
       border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-
     .follow-btn {
-      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
       border: 1px solid var(--border); background: var(--surface-2); color: #fff; cursor: pointer;
       white-space: nowrap;
     }
-    .follow-btn.following { background: #dc2626; border-color: #ef4444; }
+    .follow-btn.following { background: var(--accent); border-color: var(--accent); }
 
-    /* Gallery Upload Card */
+    /* Publish Card */
     .publish-card {
       margin: 12px; padding: 12px; border-radius: 14px;
       background: var(--surface); border: 1px solid var(--border);
@@ -182,29 +180,19 @@
     .publish-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .file-label {
       flex: 1; min-width: 170px; padding: 10px 12px; border-radius: 10px;
-      border: 1px dashed var(--accent-2); background: #0d0d12; color: #fff;
+      border: 1px dashed var(--accent); background: #0d0d12; color: #fff;
       font-size: 12px; cursor: pointer; text-align: center; font-weight: 600;
     }
     .publish-card input[type="text"] {
       width: 100%; padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--border); background: #0d0d12; color: #fff; font-size: 13px;
     }
-    .preview-box {
-      display: none; border-radius: 12px; overflow: hidden;
-      border: 1px solid var(--border); background: #000; position: relative;
-    }
+    .preview-box { display: none; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #000; }
     .preview-box.show { display: block; }
     .preview-box video { max-height: 210px; width: 100%; object-fit: contain; }
-    .progress-wrap {
-      display: none; height: 7px; border-radius: 999px;
-      background: #252532; overflow: hidden;
-    }
+    .progress-wrap { display: none; height: 7px; border-radius: 999px; background: #252532; overflow: hidden; }
     .progress-wrap.show { display: block; }
-    .progress-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--cyan));
-      transition: width 0.2s ease;
-    }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--cyan)); transition: width 0.2s ease; }
     .primary-btn {
       padding: 10px 14px; border-radius: 10px; border: none;
       background: var(--accent); color: #fff; font-weight: 700; cursor: pointer;
@@ -212,12 +200,12 @@
     .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .hint-text { font-size: 11px; color: var(--muted); line-height: 1.45; }
 
-    /* Profile */
+    /* Profile & Invite */
     .profile-wrap { padding: 18px 14px; text-align: center; }
     .avatar {
-      width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 10px;
-      border: 2px solid var(--accent-2); background: var(--surface-2);
-      display: grid; place-items: center; font-size: 32px;
+      width: 82px; height: 82px; border-radius: 50%; margin: 0 auto 10px;
+      border: 2px solid var(--accent); background: var(--surface-2);
+      display: grid; place-items: center; font-size: 30px;
     }
     .handle { font-size: 18px; font-weight: 800; }
     .bio-text { font-size: 12px; color: var(--muted); margin: 4px auto 12px; max-width: 340px; }
@@ -225,32 +213,60 @@
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
       max-width: 360px; margin: 0 auto 12px;
     }
-    .stat-box {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 6px;
-    }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; }
     .stat-num { font-size: 16px; font-weight: 800; }
     .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .edit-btn {
-      padding: 9px 20px; border-radius: 10px; border: 1px solid var(--border);
+      padding: 9px 18px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface-2); color: #fff; font-weight: 700; cursor: pointer;
     }
+
     .level-box {
-      width: 100%; max-width: 360px; margin: 12px auto 14px;
-      padding: 11px 13px; border-radius: 12px;
+      width: 100%; max-width: 380px; margin: 12px auto 14px;
+      padding: 12px 14px; border-radius: 14px;
       background: var(--surface); border: 1px solid var(--border); text-align: left;
     }
-    .level-top {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 13px; font-weight: 700; margin-bottom: 8px;
-    }
-    #levelPointsText { color: var(--accent-2); font-size: 12px; }
-    .level-track { height: 8px; border-radius: 999px; background: #262632; overflow: hidden; }
+    .level-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; margin-bottom: 8px; }
+    #levelPointsText { color: var(--gold); font-size: 12px; }
+    .level-track { height: 9px; border-radius: 999px; background: #262634; overflow: hidden; }
     .level-fill {
       height: 100%; width: 50%; border-radius: 999px;
-      background: linear-gradient(90deg, #dc2626, var(--accent-2));
+      background: linear-gradient(90deg, var(--cyan), var(--accent), var(--gold));
       transition: width 0.3s ease;
     }
+    .level-ladder { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 9px; }
+    .lvl-chip {
+      font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+    }
+    .lvl-chip.done { color: #fff; border-color: var(--ok); background: rgba(16, 185, 129, 0.16); }
+    .lvl-chip.max { color: var(--gold); border-color: var(--gold); background: rgba(245, 185, 66, 0.18); }
+
+    .monetize-card {
+      max-width: 380px; margin: 0 auto 14px; text-align: left;
+      padding: 14px; border-radius: 14px;
+      background: linear-gradient(145deg, rgba(245, 185, 66, 0.12), rgba(18, 18, 24, 0.95));
+      border: 1px solid rgba(245, 185, 66, 0.45);
+    }
+    .monetize-card.locked { background: var(--surface); border-color: var(--border); opacity: 0.92; }
+    .monetize-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .mon-item {
+      padding: 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border); font-size: 12px; font-weight: 700; color: #fff; cursor: pointer;
+    }
+    .mon-item:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .invite-card {
+      background: linear-gradient(145deg, rgba(254, 44, 85, 0.14), rgba(18, 18, 24, 0.96));
+      border: 1px solid rgba(254, 44, 85, 0.35);
+      border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .invite-row { display: flex; gap: 8px; }
+    .invite-row input {
+      flex: 1; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0b0b10; color: #fff; font-size: 12px;
+    }
+
     .profile-tabs {
       display: grid; grid-template-columns: repeat(4, 1fr);
       border-bottom: 1px solid var(--border); margin-bottom: 12px;
@@ -259,12 +275,12 @@
       background: none; border: none; color: var(--muted); padding: 10px 4px;
       font-size: 12px; font-weight: 700; cursor: pointer; border-bottom: 2px solid transparent;
     }
-    .p-tab.active { color: #fff; border-bottom-color: var(--accent-2); }
+    .p-tab.active { color: #fff; border-bottom-color: var(--accent); }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .grid-tile {
       aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden;
       background: linear-gradient(145deg, #9f1239, #0f766e);
-      display: grid; place-items: center; cursor: pointer; position: relative;
+      display: grid; place-items: center; cursor: pointer;
     }
     .grid-tile video { width: 100%; height: 100%; object-fit: cover; }
 
@@ -274,7 +290,7 @@
       padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
       border: 1px solid var(--border); background: var(--surface); color: #fff; cursor: pointer;
     }
-    .tag-chip.active { background: var(--accent); border-color: var(--accent-2); }
+    .tag-chip.active { background: var(--accent); border-color: var(--accent); }
     .search-box {
       width: 100%; padding: 10px 12px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--surface); color: #fff; font-size: 13px;
@@ -284,44 +300,41 @@
       border-radius: 12px; padding: 12px; font-size: 13px; color: var(--muted);
     }
 
+    /* TikTok Bottom Nav */
     .bottom-nav {
-      height: 60px; display: grid; grid-template-columns: repeat(5, 1fr);
-      align-items: center; background: #0c0c10; border-top: 1px solid #1f1f29;
+      height: 62px; display: grid; grid-template-columns: repeat(5, 1fr);
+      align-items: center; background: #07070a; border-top: 1px solid #1d1d28;
       flex-shrink: 0; z-index: 20;
     }
     .nav-btn {
       background: none; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 10px; cursor: pointer;
+      font-size: 10px; font-weight: 700; cursor: pointer;
     }
-    .nav-btn.active { color: #fff; font-weight: 700; }
-    .plus-btn {
-      width: 46px; height: 32px; margin: 0 auto; border-radius: 9px;
-      border: none; background: #fff; color: #09090c; font-size: 20px; font-weight: 900;
-      cursor: pointer;
+    .nav-btn svg { width: 22px; height: 22px; fill: currentColor; }
+    .nav-btn.active { color: #fff; }
+    .plus-pill {
+      width: 46px; height: 30px; margin: 0 auto; border-radius: 9px;
+      border: none; background: #fff; color: #07070a; font-size: 20px; font-weight: 900;
+      cursor: pointer; box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
     }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
       display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 999;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%; max-width: 460px; background: var(--surface);
       border: 1px solid var(--border); border-radius: 18px; padding: 16px;
-      display: flex; flex-direction: column; gap: 10px; max-height: 78dvh;
+      display: flex; flex-direction: column; gap: 10px; max-height: 80dvh; overflow-y: auto;
     }
     .modal-option {
       padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface-2); color: #fff; text-align: left; cursor: pointer; font-size: 14px;
     }
-    .comment-list {
-      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 120px;
-    }
-    .comment-item {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 11px; font-size: 13px;
-    }
+    .comment-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 120px; }
+    .comment-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 13px; }
     .comment-author { font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 700; }
     .comment-form { display: flex; gap: 8px; }
     .comment-form input {
@@ -332,8 +345,8 @@
 
     .toast {
       position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%);
-      background: #181820; color: #fff; border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 999px; font-size: 12px; z-index: 1000;
+      background: #161822; color: #fff; border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 1000;
       opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
     }
     .toast.show { opacity: 1; }
@@ -342,12 +355,12 @@
 <body>
   <div class="app">
     <header class="topbar">
-      <div class="brand">proximade</div>
+      <div class="brand">PROXIMADE</div>
       <div class="feed-tabs">
         <button class="feed-tab" id="tabFollowing" type="button">Following</button>
         <button class="feed-tab active" id="tabForYou" type="button">For You</button>
       </div>
-      <button class="pill-btn" id="langBtn" type="button">BN</button>
+      <button class="pill-btn" id="lvlTopBadge" type="button">LV.1</button>
     </header>
 
     <main class="views">
@@ -355,10 +368,10 @@
         <form class="publish-card" id="publishForm">
           <div class="publish-row">
             <label class="file-label" for="galleryVideoInput" id="fileLabelText">
-              📁 গ্যালারি থেকে ভিডিও বাছুন (≤50s)
+              Pick from Gallery (max 50s)
             </label>
             <input type="file" id="galleryVideoInput" accept="video/*" hidden />
-            <button class="primary-btn" id="publishBtn" type="submit">পাবলিশ</button>
+            <button class="primary-btn" id="publishBtn" type="submit">Publish</button>
           </div>
           <div class="preview-box" id="previewBox">
             <video id="previewVideo" controls playsinline muted></video>
@@ -366,20 +379,18 @@
           <div class="progress-wrap" id="uploadProgressWrap">
             <div class="progress-fill" id="uploadProgressFill"></div>
           </div>
-          <input type="text" id="videoCaptionInput" maxlength="160" placeholder="ক্যাপশন বা #হ্যাশট্যাগ লিখুন (ঐচ্ছিক)..." />
-          <input type="text" id="videoSoundInput" maxlength="90" placeholder="সাউন্ড/অডিও নাম (ঐচ্ছিক, যেমন: Original Sound)..." />
-          <div class="hint-text" id="uploadHint">
-            সর্বোচ্চ ৫০ সেকেন্ডের ভিডিও গ্যালারি থেকে আপলোড করা যাবে। Cloudinary Preset যুক্ত থাকলে সবার ফিডে স্থায়ীভাবে উঠবে; না থাকলে লোকাল প্রিভিউ দেখাবে।
-          </div>
+          <input type="text" id="videoCaptionInput" maxlength="160" placeholder="Add a caption or #hashtag..." />
+          <input type="text" id="videoSoundInput" maxlength="90" placeholder="Sound title (e.g. Original Sound)..." />
+          <div class="hint-text">Short vertical clips up to 50 seconds.</div>
         </form>
         <div class="feed-list" id="feed"></div>
       </section>
 
       <section class="view" id="viewDiscover">
         <div class="section-pad">
-          <input class="search-box" id="searchInput" placeholder="ক্রিয়েটর, ক্যাপশন বা #হ্যাশট্যাগ খুঁজুন..." />
+          <input class="search-box" id="searchInput" placeholder="Search creators, captions, #tags..." />
           <div class="tag-row" id="trendingTags">
-            <button class="tag-chip active" data-tag="" type="button">সব</button>
+            <button class="tag-chip active" data-tag="" type="button">All</button>
             <button class="tag-chip" data-tag="#trending" type="button">#trending</button>
             <button class="tag-chip" data-tag="#music" type="button">#music</button>
             <button class="tag-chip" data-tag="#probash" type="button">#probash</button>
@@ -390,8 +401,23 @@
       </section>
 
       <section class="view" id="viewInbox">
-        <div class="section-pad" id="inboxList">
-          <div class="box-card">আপনার লেভেল, ফলো, লাইক, কমেন্ট, রিপোর্ট ও শেয়ার অ্যাক্টিভিটি এখানে দেখাবে।</div>
+        <div class="section-pad">
+          <div class="invite-card">
+            <div class="badge" style="align-self:flex-start;">INVITE FRIEND • +50 PTS</div>
+            <div style="font-weight:900;font-size:16px;">Invite Friends &amp; Level Up</div>
+            <div class="hint-text">Share your personal invite link with friends to grow your creator squad.</div>
+            <div class="invite-row">
+              <input id="inviteLinkBox" type="text" readonly />
+              <button class="primary-btn" id="copyInviteBtn" type="button">Copy</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+              <span>Friends Joined: <strong id="joinedFriendsCount" style="color:#fff;">0</strong></span>
+              <span>Invite Bonus: <strong id="inviteBonusTotal" style="color:var(--gold);">0 PTS</strong></span>
+            </div>
+          </div>
+          <div id="inboxList">
+            <div class="box-card">Recent activity, follows, likes, comments, and shares appear here.</div>
+          </div>
         </div>
       </section>
 
@@ -399,20 +425,39 @@
         <div class="profile-wrap">
           <div class="avatar" id="profileAvatar">★</div>
           <div class="handle" id="profileHandle">@creator</div>
-          <div class="bio-text" id="profileBio">Proximade Creator · Short Videos & XP</div>
+          <div class="bio-text" id="profileBio">Proximade Creator · Short Videos &amp; XP</div>
           <div class="stats">
             <div class="stat-box"><div class="stat-num" id="statFollowing">0</div><div class="stat-label">Following</div></div>
             <div class="stat-box"><div class="stat-num" id="statFollowers">0</div><div class="stat-label">Followers</div></div>
             <div class="stat-box"><div class="stat-num" id="statLikes">0</div><div class="stat-label">Likes</div></div>
           </div>
           <button class="edit-btn" id="editProfileBtn" type="button">Edit Profile</button>
+
           <div class="level-box" id="profileLevelBox">
             <div class="level-top">
-              <span id="levelText">Lv.1 · Lv.2-এ আর 100</span>
+              <span id="levelText">Level 1 / 10 · 100 XP to Lv.2</span>
               <span id="levelPointsText">100 XP</span>
             </div>
             <div class="level-track"><div class="level-fill" id="levelBar"></div></div>
+            <div class="level-ladder" id="levelLadder"></div>
           </div>
+
+          <div class="monetize-card locked" id="monetizeCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong id="monetizeTitle">Monetization · Level 10</strong>
+              <span class="badge" id="monetizeStatus">LOCKED</span>
+            </div>
+            <div class="hint-text" id="monetizeDesc" style="margin-top:6px;">
+              Unlocks automatically at Level 10.
+            </div>
+            <div class="monetize-grid">
+              <button class="mon-item" id="monCreatorFund" type="button" disabled>Creator Fund</button>
+              <button class="mon-item" id="monGifts" type="button" disabled>Live Gifts</button>
+              <button class="mon-item" id="monBrandDeals" type="button" disabled>Brand Deals</button>
+              <button class="mon-item" id="monPayout" type="button" disabled>Payout Setup</button>
+            </div>
+          </div>
+
           <div class="profile-tabs">
             <button class="p-tab active" data-ptab="videos" type="button">Videos</button>
             <button class="p-tab" data-ptab="liked" type="button">Liked</button>
@@ -425,37 +470,66 @@
     </main>
 
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-view="viewHome" type="button">🏠<span data-i18n="home">Home</span></button>
-      <button class="nav-btn" data-view="viewDiscover" type="button">🔍<span data-i18n="discover">Discover</span></button>
-      <button class="plus-btn" id="quickPublishBtn" type="button">+</button>
-      <button class="nav-btn" data-view="viewInbox" type="button">💬<span data-i18n="inbox">Inbox</span></button>
-      <button class="nav-btn" data-view="viewProfile" type="button">👤<span data-i18n="profile">Profile</span></button>
+      <button class="nav-btn active" data-view="viewHome" type="button">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-view="viewDiscover" type="button">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <span>Discover</span>
+      </button>
+      <button class="plus-pill" id="quickPublishBtn" type="button">+</button>
+      <button class="nav-btn" data-view="viewInbox" type="button">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        <span>Invite</span>
+      </button>
+      <button class="nav-btn" data-view="viewProfile" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span>Profile</span>
+      </button>
     </nav>
   </div>
 
+  <!-- Comment Modal -->
   <div class="modal-backdrop" id="commentModal">
     <div class="modal-card">
       <div class="modal-head">
-        <div style="font-weight:800; font-size:15px;">কমেন্টস</div>
-        <button class="pill-btn" id="closeCommentModal" type="button">বন্ধ</button>
+        <div style="font-weight:800; font-size:15px;">Comments</div>
+        <button class="pill-btn" id="closeCommentModal" type="button">Close</button>
       </div>
-      <div class="comment-list" id="commentList"><div class="box-card">লোড হচ্ছে...</div></div>
+      <div class="comment-list" id="commentList"><div class="box-card">Loading...</div></div>
       <form class="comment-form" id="commentForm">
-        <input type="text" id="commentInput" placeholder="একটি কমেন্ট লিখুন..." maxlength="300" required />
-        <button class="primary-btn" id="commentSubmitBtn" type="submit">পাঠান</button>
+        <input type="text" id="commentInput" placeholder="Write a comment..." maxlength="300" required />
+        <button class="primary-btn" id="commentSubmitBtn" type="submit">Post</button>
       </form>
     </div>
   </div>
 
+  <!-- Share Modal -->
   <div class="modal-backdrop" id="shareModal">
     <div class="modal-card">
-      <div style="font-weight:800; font-size:15px;">কোথায় শেয়ার করবেন? (+5 XP)</div>
-      <button class="modal-option" data-channel="profile" type="button">নিজের প্রোফাইলে রিপোস্ট</button>
-      <button class="modal-option" data-channel="copy" type="button">লিংক কপি করুন</button>
+      <div style="font-weight:800; font-size:15px;">Share to</div>
+      <button class="modal-option" data-channel="profile" type="button">Repost to Profile</button>
+      <button class="modal-option" data-channel="copy" type="button">Copy Link</button>
       <button class="modal-option" data-channel="whatsapp" type="button">WhatsApp</button>
       <button class="modal-option" data-channel="facebook" type="button">Facebook</button>
       <button class="modal-option" data-channel="messenger" type="button">Messenger</button>
-      <button class="primary-btn" id="closeShareModal" type="button">বাতিল</button>
+      <button class="primary-btn" id="closeShareModal" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Level 10 Auto Monetization Popup -->
+  <div class="modal-backdrop" id="monetizeModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div style="font-weight:900; font-size:16px; color:var(--gold);">Level 10 Monetization Unlocked</div>
+        <button class="pill-btn" id="closeMonetizeModal" type="button">Close</button>
+      </div>
+      <div class="hint-text">Choose a creator monetization option to get started:</div>
+      <button class="modal-option" type="button" onclick="openMonSection('Creator Fund')">Creator Fund</button>
+      <button class="modal-option" type="button" onclick="openMonSection('Live Gifts')">Live Gifts</button>
+      <button class="modal-option" type="button" onclick="openMonSection('Brand Deals')">Brand Deals</button>
+      <button class="modal-option" type="button" onclick="openMonSection('Payout Setup')">Payout Setup</button>
     </div>
   </div>
 
@@ -479,14 +553,13 @@
       measurementId: "G-GYDNJCXXEV"
     };
 
-    // Cloudinary সেটআপ (সবার গ্যালারি ভিডিও স্থায়ীভাবে আপলোড করতে এই দুটো বসান)
     const CLOUDINARY_CLOUD_NAME = "";
     const CLOUDINARY_UPLOAD_PRESET = "";
     const MAX_VIDEO_SECONDS = 50;
 
     const LEVEL_TARGETS = [100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200];
     const INITIAL_WELCOME_POINTS = 100;
-    const REWARDS = { publish: 5, firstComment: 2, share: 5, firstFollow: 3, watch20: 4, watch40: 8 };
+    const REWARDS = { publish: 5, firstComment: 2, share: 5, firstFollow: 3, watch20: 4, watch40: 8, referralJoin: 50 };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -498,6 +571,7 @@
     let commentedVideos = new Set(), activityLogs = [], pendingSharePayload = null, activeCommentVideoId = null;
     let unsubComments = null, unsubUserDoc = null, unsubFollows = null, engagementsLoadedForUid = null;
     let globalMuted = true, selectedFile = null, selectedDuration = 0, previewObjectUrl = "";
+    let monetizationPopupShownForLv10 = false;
 
     const watchedMarks = new Map(), followedCreators = new Set();
     const likeBusy = new Set(), followBusy = new Set(), shareBusy = new Set();
@@ -507,7 +581,7 @@
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2300);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
     }
 
     function pushActivity(text) {
@@ -520,7 +594,7 @@
       const box = document.getElementById("inboxList");
       if (!box) return;
       if (!activityLogs.length) {
-        box.innerHTML = `<div class="box-card">আপনার লেভেল, ফলো, লাইক, কমেন্ট, রিপোর্ট ও শেয়ার অ্যাক্টিভিটি এখানে দেখাবে।</div>`;
+        box.innerHTML = `<div class="box-card">Recent activity, follows, likes, comments, and shares appear here.</div>`;
         return;
       }
       box.innerHTML = activityLogs.map((item) => `<div class="box-card">${item}</div>`).join("");
@@ -533,26 +607,88 @@
 
     function computeLevel(points) {
       let lv = 1;
-      for (let i = 0; i < LEVEL_TARGETS.length; i++) if (points >= LEVEL_TARGETS[i]) lv = i + 1;
+      for (let i = 0; i < LEVEL_TARGETS.length; i++) {
+        if (points >= LEVEL_TARGETS[i]) lv = i + 1;
+      }
       return Math.min(lv, 10);
     }
 
-    function renderLevelUI(points = INITIAL_WELCOME_POINTS) {
+    function updateMonetizationUI(lv, unlockedFlag = false) {
+      const isLv10 = lv >= 10 || unlockedFlag;
+      const card = document.getElementById("monetizeCard");
+      const title = document.getElementById("monetizeTitle");
+      const status = document.getElementById("monetizeStatus");
+      const desc = document.getElementById("monetizeDesc");
+      card.classList.toggle("locked", !isLv10);
+      status.textContent = isLv10 ? "ACTIVE" : "LOCKED";
+      title.textContent = isLv10 ? "Monetization ON · Level 10" : "Monetization · Level 10";
+      desc.textContent = isLv10 ? "Ready to enable creator earnings." : "Unlocks automatically at Level 10.";
+      ["monCreatorFund", "monGifts", "monBrandDeals", "monPayout"].forEach((id) => {
+        document.getElementById(id).disabled = !isLv10;
+      });
+      if (isLv10 && !monetizationPopupShownForLv10) {
+        monetizationPopupShownForLv10 = true;
+        document.getElementById("monetizeModal").classList.add("open");
+      }
+    }
+
+    function renderLevelUI(points = INITIAL_WELCOME_POINTS, invitedCount = 0, monetized = false) {
       const safePoints = Math.max(INITIAL_WELCOME_POINTS, Number(points) || 0);
       const lv = computeLevel(safePoints);
       const levelText = document.getElementById("levelText");
       const levelBar = document.getElementById("levelBar");
       const levelPointsText = document.getElementById("levelPointsText");
+      const ladder = document.getElementById("levelLadder");
+
+      document.getElementById("lvlTopBadge").textContent = `LV.${lv}`;
       if (levelPointsText) levelPointsText.textContent = `${safePoints} XP`;
-      if (!levelText || !levelBar) return;
-      if (lv >= 10) {
-        levelText.textContent = "Lv.10 · সর্বোচ্চ লেভেল";
-        levelBar.style.width = "100%";
-        return;
+      document.getElementById("joinedFriendsCount").textContent = invitedCount;
+      document.getElementById("inviteBonusTotal").textContent = `${invitedCount * REWARDS.referralJoin} PTS`;
+
+      if (ladder) {
+        ladder.innerHTML = LEVEL_TARGETS.map((target, idx) => {
+          const n = idx + 1;
+          const cls = n === 10 && lv >= 10 ? "lvl-chip max" : (lv >= n ? "lvl-chip done" : "lvl-chip");
+          return `<span class="${cls}">Lv.${n}</span>`;
+        }).join("");
       }
-      const nextTarget = Math.max(LEVEL_TARGETS[lv] || safePoints * 2, safePoints * 2);
-      levelText.textContent = `Lv.${lv} · Lv.${lv + 1}-এ আর ${Math.max(0, nextTarget - safePoints)}`;
-      levelBar.style.width = `${Math.max(0, Math.min(100, (safePoints / nextTarget) * 100))}%`;
+
+      if (levelText && levelBar) {
+        if (lv >= 10) {
+          levelText.textContent = "Level 10 / 10 · Monetization ON";
+          levelBar.style.width = "100%";
+        } else {
+          const prevTarget = LEVEL_TARGETS[lv - 1];
+          const nextTarget = LEVEL_TARGETS[lv];
+          const pct = Math.max(0, Math.min(100, ((safePoints - prevTarget) / (nextTarget - prevTarget)) * 100));
+          levelText.textContent = `Level ${lv} / 10 · ${Math.max(0, nextTarget - safePoints)} XP to Lv.${lv + 1}`;
+          levelBar.style.width = `${pct}%`;
+        }
+      }
+      updateMonetizationUI(lv, monetized);
+    }
+
+    async function processReferralIfAny(uid) {
+      const params = new URLSearchParams(location.search);
+      const inviterUid = (params.get("ref") || "").trim();
+      if (!inviterUid || inviterUid === uid) return;
+      try {
+        const meRef = doc(db, "users", uid);
+        const meSnap = await getDoc(meRef);
+        if (meSnap.exists() && meSnap.data().referredBy) return;
+
+        const inviterSnap = await getDoc(doc(db, "users", inviterUid));
+        if (!inviterSnap.exists()) return;
+
+        const claimRef = doc(db, "referrals", `${inviterUid}_${uid}`);
+        await setDoc(claimRef, { inviterId: inviterUid, inviteeId: uid, reward: REWARDS.referralJoin, createdAt: serverTimestamp() });
+        await setDoc(meRef, { referredBy: inviterUid, updatedAt: serverTimestamp() }, { merge: true });
+        await setDoc(doc(db, "users", inviterUid), {
+          points: increment(REWARDS.referralJoin),
+          invitedCount: increment(1),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (_) {}
     }
 
     async function ensureWelcomeAccount(uid) {
@@ -560,14 +696,24 @@
       try {
         const snap = await getDoc(userRef);
         if (!snap.exists()) {
-          await setDoc(userRef, { points: INITIAL_WELCOME_POINTS, followersCount: 0, welcomeBonusGranted: true, createdAt: serverTimestamp(), lastActiveAt: serverTimestamp() }, { merge: true });
+          await setDoc(userRef, {
+            points: INITIAL_WELCOME_POINTS,
+            followersCount: 0,
+            invitedCount: 0,
+            welcomeBonusGranted: true,
+            createdAt: serverTimestamp(),
+            lastActiveAt: serverTimestamp()
+          }, { merge: true });
+          await processReferralIfAny(uid);
           return INITIAL_WELCOME_POINTS;
         }
         const d = snap.data(), pts = Number(d.points) || 0;
         if (!d.welcomeBonusGranted && pts < INITIAL_WELCOME_POINTS) {
           await setDoc(userRef, { points: INITIAL_WELCOME_POINTS, followersCount: Math.max(0, Number(d.followersCount) || 0), welcomeBonusGranted: true, lastActiveAt: serverTimestamp() }, { merge: true });
+          await processReferralIfAny(uid);
           return INITIAL_WELCOME_POINTS;
         }
+        await processReferralIfAny(uid);
         await setDoc(userRef, { lastActiveAt: serverTimestamp() }, { merge: true });
         return pts;
       } catch (_) { return INITIAL_WELCOME_POINTS; }
@@ -576,20 +722,32 @@
     async function grantPoints(delta, label = "") {
       if (!currentUser || !delta) return;
       try {
-        await setDoc(doc(db, "users", currentUser.uid), { points: increment(delta), updatedAt: serverTimestamp() }, { merge: true });
+        const ref = doc(db, "users", currentUser.uid);
+        await setDoc(ref, { points: increment(delta), updatedAt: serverTimestamp() }, { merge: true });
+        const snap = await getDoc(ref);
+        const pts = Number(snap.data()?.points) || INITIAL_WELCOME_POINTS;
+        if (computeLevel(pts) >= 10) {
+          await setDoc(ref, { monetizationUnlocked: true }, { merge: true });
+        }
         if (label) pushActivity(`${label} (+${delta} XP)`);
       } catch (_) {}
     }
 
     function watchUser(uid) {
       unsubUserDoc?.(); unsubFollows?.();
+      const inviteUrl = `${location.origin}${location.pathname}?ref=${encodeURIComponent(uid)}`;
+      document.getElementById("inviteLinkBox").value = inviteUrl;
+
       unsubUserDoc = onSnapshot(doc(db, "users", uid), (snap) => {
         const d = snap.exists() ? snap.data() : {};
-        renderLevelUI(Number(d.points) || INITIAL_WELCOME_POINTS);
+        const pts = Number(d.points) || INITIAL_WELCOME_POINTS;
+        const invitedCount = Math.max(0, Number(d.invitedCount) || 0);
+        renderLevelUI(pts, invitedCount, Boolean(d.monetizationUnlocked));
         document.getElementById("statFollowers").textContent = Math.max(0, Number(d.followersCount) || 0);
         if (d.handle) { currentHandle = d.handle; document.getElementById("profileHandle").textContent = d.handle; }
         if (d.bio) { currentBio = d.bio; document.getElementById("profileBio").textContent = d.bio; }
       }, () => {});
+
       unsubFollows = onSnapshot(query(collection(db, "follows"), where("followerId", "==", uid)), (snap) => {
         followingSet = new Set();
         snap.forEach((docSnap) => { if (docSnap.data().followingId) followingSet.add(docSnap.data().followingId); });
@@ -635,12 +793,12 @@
           items = allVideos.filter((v) => repIds.has(v.id));
         } catch (_) { items = []; }
       }
-      if (!items.length) { grid.innerHTML = `<div class="box-card" style="grid-column:1/-1;">কোনো ভিডিও নেই।</div>`; return; }
+      if (!items.length) { grid.innerHTML = `<div class="box-card" style="grid-column:1/-1;">No videos yet.</div>`; return; }
       items.forEach((v) => {
         const tile = document.createElement("div"); tile.className = "grid-tile";
         const vidEl = document.createElement("video"); vidEl.src = v.videoUrl || ""; vidEl.muted = true; vidEl.playsInline = true; vidEl.preload = "metadata";
         tile.appendChild(vidEl);
-        tile.addEventListener("click", () => { switchView("viewHome"); showToast("ফিডে খোলা হয়েছে"); });
+        tile.addEventListener("click", () => { switchView("viewHome"); showToast("Opened in feed"); });
         grid.appendChild(tile);
       });
     }
@@ -656,7 +814,7 @@
         const matchTag = !activeTag || cap.includes(activeTag.toLowerCase());
         return matchQ && matchTag;
       });
-      if (!filtered.length) { box.innerHTML = `<div class="box-card" style="grid-column:1/-1;">কিছু পাওয়া যায়নি।</div>`; return; }
+      if (!filtered.length) { box.innerHTML = `<div class="box-card" style="grid-column:1/-1;">Nothing found.</div>`; return; }
       box.innerHTML = "";
       filtered.forEach((v) => {
         const tile = document.createElement("div"); tile.className = "grid-tile";
@@ -670,13 +828,13 @@
     function openCommentModal(videoId) {
       activeCommentVideoId = videoId;
       const modal = document.getElementById("commentModal"), listEl = document.getElementById("commentList");
-      listEl.innerHTML = `<div class="box-card">কমেন্ট লোড হচ্ছে...</div>`;
+      listEl.innerHTML = `<div class="box-card">Loading...</div>`;
       modal.classList.add("open");
       document.getElementById("commentInput").focus();
       unsubComments?.();
       unsubComments = onSnapshot(query(collection(db, "videos", videoId, "comments"), orderBy("createdAt", "asc")), (snap) => {
         listEl.innerHTML = "";
-        if (snap.empty) { listEl.innerHTML = `<div class="box-card">এখনো কোনো কমেন্ট নেই। প্রথম কমেন্ট করুন!</div>`; return; }
+        if (snap.empty) { listEl.innerHTML = `<div class="box-card">No comments yet. Be the first!</div>`; return; }
         snap.forEach((docSnap) => {
           const c = docSnap.data(), item = document.createElement("div"); item.className = "comment-item";
           const author = document.createElement("div"); author.className = "comment-author";
@@ -685,7 +843,7 @@
           item.append(author, text); listEl.appendChild(item);
         });
         listEl.scrollTop = listEl.scrollHeight;
-      }, () => { listEl.innerHTML = `<div class="box-card">কমেন্ট লোড করা যায়নি।</div>`; });
+      }, () => { listEl.innerHTML = `<div class="box-card">Unable to load comments.</div>`; });
     }
 
     function closeCommentModal() {
@@ -697,27 +855,23 @@
     document.getElementById("commentModal").addEventListener("click", (e) => { if (e.target.id === "commentModal") closeCommentModal(); });
     document.getElementById("commentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser || !activeCommentVideoId) return showToast("সাইন-ইন চলছে");
+      if (!currentUser || !activeCommentVideoId) return showToast("Signing in...");
       const input = document.getElementById("commentInput"), btn = document.getElementById("commentSubmitBtn"), text = input.value.trim();
       if (!text) return;
       const vid = activeCommentVideoId; btn.disabled = true;
       try {
         await addDoc(collection(db, "videos", vid, "comments"), { authorId: currentUser.uid, authorHandle: currentHandle, text, createdAt: serverTimestamp() });
         try { await setDoc(doc(db, "videos", vid), { commentsCount: increment(1) }, { merge: true }); } catch (_) {}
-        if (!commentedVideos.has(vid)) { commentedVideos.add(vid); await grantPoints(REWARDS.firstComment, "কমেন্ট সাপোর্ট"); }
-        input.value = ""; showToast("কমেন্ট পাঠানো হয়েছে");
-      } catch (_) { showToast("কমেন্ট সেভ করা যায়নি"); } finally { btn.disabled = false; }
+        if (!commentedVideos.has(vid)) { commentedVideos.add(vid); await grantPoints(REWARDS.firstComment, "Comment"); }
+        input.value = ""; showToast("Posted");
+      } catch (_) { showToast("Could not post"); } finally { btn.disabled = false; }
     });
 
     const autoPlayObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const v = entry.target;
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
-          v.muted = globalMuted;
-          v.play().catch(() => {});
-        } else {
-          v.pause();
-        }
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.65) { v.muted = globalMuted; v.play().catch(() => {}); }
+        else { v.pause(); }
       });
     }, { threshold: [0.65] });
 
@@ -727,18 +881,17 @@
       autoPlayObserver.disconnect();
       feedEl.innerHTML = "";
       const list = feedMode === "following" ? allVideos.filter((v) => followingSet.has(v.authorId)) : allVideos;
-      if (!list.length) { feedEl.innerHTML = `<div class="box-card">${feedMode === "following" ? "আপনি এখনো কাউকে ফলো করেননি।" : "কোনো ভিডিও নেই।"}</div>`; return; }
+      if (!list.length) { feedEl.innerHTML = `<div class="box-card">${feedMode === "following" ? "Not following any creators yet." : "No videos yet."}</div>`; return; }
 
       list.forEach((data) => {
         const vid = data.id, authorId = String(data.authorId || ""), videoUrl = String(data.videoUrl || "");
         const card = document.createElement("article"); card.className = "video-card";
         const stage = document.createElement("div"); stage.className = "video-stage";
-
         const heartBurst = document.createElement("div"); heartBurst.className = "heart-burst"; heartBurst.textContent = "♥";
 
         const topOverlay = document.createElement("div"); topOverlay.className = "top-overlay";
         const durLabel = data.duration ? `${Math.ceil(data.duration)}s` : "≤50s";
-        const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = `${data.isLocalPreview ? "Local Preview" : "Proximade"} · ${durLabel}`;
+        const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = `PROXIMADE · ${durLabel}`;
 
         const overlayActions = document.createElement("div"); overlayActions.className = "overlay-actions";
         const muteBtn = document.createElement("button"); muteBtn.className = "mini-btn"; muteBtn.type = "button"; muteBtn.textContent = globalMuted ? "🔇" : "🔊";
@@ -748,20 +901,20 @@
           muteBtn.textContent = globalMuted ? "🔇" : "🔊";
         });
 
-        const reportBtn = document.createElement("button"); reportBtn.className = "mini-btn"; reportBtn.type = "button"; reportBtn.textContent = "🚩";
+        const reportBtn = document.createElement("button"); reportBtn.className = "mini-btn"; reportBtn.type = "button"; reportBtn.textContent = "⚑";
         reportBtn.addEventListener("click", async () => {
           if (!currentUser) return;
           try { await addDoc(collection(db, "reports"), { videoId: vid, reporterId: currentUser.uid, createdAt: serverTimestamp() }); } catch (_) {}
-          pushActivity("ভিডিও রিপোর্ট করা হয়েছে");
-          showToast("রিপোর্ট জমা হয়েছে");
+          pushActivity("Reported video");
+          showToast("Submitted");
         });
         overlayActions.append(muteBtn, reportBtn);
 
         if (currentUser && currentUser.uid === authorId && !data.isLocalPreview) {
-          const delBtn = document.createElement("button"); delBtn.className = "mini-btn"; delBtn.type = "button"; delBtn.textContent = "🗑";
+          const delBtn = document.createElement("button"); delBtn.className = "mini-btn"; delBtn.type = "button"; delBtn.textContent = "✕";
           delBtn.addEventListener("click", async () => {
-            if (!confirm("এই ভিডিওটি ডিলিট করতে চান?")) return;
-            try { await deleteDoc(doc(db, "videos", vid)); showToast("ভিডিও ডিলিট হয়েছে"); } catch (_) { showToast("ডিলিট করা যায়নি"); }
+            if (!confirm("Delete this video?")) return;
+            try { await deleteDoc(doc(db, "videos", vid)); showToast("Deleted"); } catch (_) { showToast("Could not delete"); }
           });
           overlayActions.append(delBtn);
         }
@@ -790,16 +943,20 @@
           maxSec = video.currentTime;
           const mark = watchedMarks.get(watchKey) || { w20: false, w40: false };
           try {
-            if (maxSec >= 20 && !mark.w20) { mark.w20 = true; watchedMarks.set(watchKey, mark); await setDoc(engRef, { userId: currentUser.uid, watch20: true, updatedAt: serverTimestamp() }, { merge: true }); await grantPoints(REWARDS.watch20, "২০ সেকেন্ড দেখা"); }
-            if (maxSec >= 40 && !mark.w40) { mark.w40 = true; watchedMarks.set(watchKey, mark); await setDoc(engRef, { userId: currentUser.uid, watch40: true, updatedAt: serverTimestamp() }, { merge: true }); await grantPoints(REWARDS.watch40, "৪০ সেকেন্ড দেখা"); }
+            if (maxSec >= 20 && !mark.w20) { mark.w20 = true; watchedMarks.set(watchKey, mark); await setDoc(engRef, { userId: currentUser.uid, watch20: true, updatedAt: serverTimestamp() }, { merge: true }); await grantPoints(REWARDS.watch20, "Watch 20s"); }
+            if (maxSec >= 40 && !mark.w40) { mark.w40 = true; watchedMarks.set(watchKey, mark); await setDoc(engRef, { userId: currentUser.uid, watch40: true, updatedAt: serverTimestamp() }, { merge: true }); await grantPoints(REWARDS.watch40, "Watch 40s"); }
           } catch (_) {}
         });
 
         const rail = document.createElement("div"); rail.className = "rail";
-        const likeBtn = document.createElement("button"); likeBtn.className = "rail-btn"; likeBtn.type = "button"; likeBtn.textContent = "♥"; setBtnState(likeBtn, likedSet.has(vid));
+
+        const likeSlot = document.createElement("div"); likeSlot.className = "rail-slot";
+        const likeBtn = document.createElement("button"); likeBtn.className = "rail-btn like-btn"; likeBtn.type = "button";
+        likeBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+        setBtnState(likeBtn, likedSet.has(vid));
         const likeCount = document.createElement("div"); likeCount.className = "rail-count"; likeCount.textContent = Math.max(0, Number(data.likesCount) || 0);
         likeBtn.addEventListener("click", async () => {
-          if (!currentUser || !engRef) return showToast("সাইন-ইন চলছে");
+          if (!currentUser || !engRef) return showToast("Signing in...");
           const key = `${vid}_${currentUser.uid}`; if (likeBusy.has(key)) return; likeBusy.add(key); likeBtn.disabled = true;
           try {
             const videoRef = doc(db, "videos", vid), snap = await getDoc(engRef), isLiked = snap.exists() && snap.data().liked === true;
@@ -811,63 +968,78 @@
               await setDoc(engRef, { userId: currentUser.uid, liked: true, updatedAt: serverTimestamp() }, { merge: true });
               likedSet.add(vid); setBtnState(likeBtn, true);
               try { await setDoc(videoRef, { likesCount: increment(1) }, { merge: true }); likeCount.textContent = Number(likeCount.textContent || 0) + 1; } catch (_) {}
-              pushActivity("ভিডিওতে লাইক দিয়েছেন");
+              pushActivity("Liked video");
             }
-          } catch (_) { showToast("লাইক সেভ করা যায়নি"); } finally { likeBusy.delete(key); likeBtn.disabled = false; }
+          } catch (_) { showToast("Could not update"); } finally { likeBusy.delete(key); likeBtn.disabled = false; }
         });
+        likeSlot.append(likeBtn, likeCount);
 
-        const commentBtn = document.createElement("button"); commentBtn.className = "rail-btn"; commentBtn.type = "button"; commentBtn.textContent = "💬";
+        const commentSlot = document.createElement("div"); commentSlot.className = "rail-slot";
+        const commentBtn = document.createElement("button"); commentBtn.className = "rail-btn"; commentBtn.type = "button";
+        commentBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>`;
         commentBtn.addEventListener("click", () => openCommentModal(vid));
         const commentCount = document.createElement("div"); commentCount.className = "rail-count"; commentCount.textContent = Math.max(0, Number(data.commentsCount) || 0);
+        commentSlot.append(commentBtn, commentCount);
 
-        const saveBtn = document.createElement("button"); saveBtn.className = "rail-btn save-btn"; saveBtn.type = "button"; saveBtn.textContent = "🔖"; setBtnState(saveBtn, savedSet.has(vid));
+        const saveSlot = document.createElement("div"); saveSlot.className = "rail-slot";
+        const saveBtn = document.createElement("button"); saveBtn.className = "rail-btn save-btn"; saveBtn.type = "button";
+        saveBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>`;
+        setBtnState(saveBtn, savedSet.has(vid));
         saveBtn.addEventListener("click", async () => {
           if (!currentUser || !engRef) return;
           const next = !savedSet.has(vid);
           try { await setDoc(engRef, { userId: currentUser.uid, saved: next, updatedAt: serverTimestamp() }, { merge: true }); if (next) savedSet.add(vid); else savedSet.delete(vid); setBtnState(saveBtn, next); showToast(next ? "Saved" : "Removed"); } catch (_) {}
         });
+        saveSlot.append(saveBtn);
 
+        const shareSlot = document.createElement("div"); shareSlot.className = "rail-slot";
         const isShared = sharedSet.has(vid);
-        const shareBtn = document.createElement("button"); shareBtn.className = "rail-btn share-btn"; shareBtn.type = "button"; shareBtn.textContent = isShared ? "✓" : "⤴"; shareBtn.disabled = isShared; setBtnState(shareBtn, isShared);
+        const shareBtn = document.createElement("button"); shareBtn.className = "rail-btn share-btn"; shareBtn.type = "button";
+        shareBtn.innerHTML = isShared
+          ? `<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`
+          : `<svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>`;
+        shareBtn.disabled = isShared; setBtnState(shareBtn, isShared);
         const shareCount = document.createElement("div"); shareCount.className = "rail-count"; shareCount.textContent = Math.max(0, Number(data.sharesCount) || 0);
         shareBtn.addEventListener("click", () => { if (!currentUser || sharedSet.has(vid)) return; pendingSharePayload = { vid, videoUrl, shareBtn, shareCount }; document.getElementById("shareModal").classList.add("open"); });
+        shareSlot.append(shareBtn, shareCount);
 
-        rail.append(likeBtn, likeCount, commentBtn, commentCount, saveBtn, shareBtn, shareCount);
+        const disc = document.createElement("div"); disc.className = "disc";
+        rail.append(likeSlot, commentSlot, saveSlot, shareSlot, disc);
         stage.append(topOverlay, heartBurst, video, rail);
 
         const meta = document.createElement("div"); meta.className = "video-meta";
         const metaTop = document.createElement("div"); metaTop.className = "meta-top";
         const creatorInfo = document.createElement("div"); creatorInfo.className = "creator-info";
         const handleEl = document.createElement("div"); handleEl.className = "creator-handle"; handleEl.textContent = data.authorHandle || `@${authorId ? authorId.slice(0, 8) : "creator"}`;
-        const capEl = document.createElement("div"); capEl.className = "video-caption"; capEl.textContent = data.caption || "গ্যালারি ভিডিও · Proximade";
+        const capEl = document.createElement("div"); capEl.className = "video-caption"; capEl.textContent = data.caption || "Proximade Reel";
         creatorInfo.append(handleEl, capEl);
 
         const followBtn = document.createElement("button"); followBtn.className = "follow-btn"; followBtn.type = "button";
         const creatorRef = authorId ? doc(db, "users", authorId) : null;
-        if (!authorId || (currentUser && currentUser.uid === authorId)) { followBtn.disabled = true; followBtn.textContent = "নিজের ভিডিও"; }
+        if (!authorId || (currentUser && currentUser.uid === authorId)) { followBtn.disabled = true; followBtn.textContent = "You"; }
         else {
-          const isFollowing = followingSet.has(authorId); followBtn.classList.toggle("following", isFollowing); followBtn.textContent = isFollowing ? "ফলোয়িং" : "ফলো";
+          const isFollowing = followingSet.has(authorId); followBtn.classList.toggle("following", isFollowing); followBtn.textContent = isFollowing ? "Following" : "Follow";
           followBtn.addEventListener("click", async () => {
             if (!currentUser || !creatorRef) return;
             const key = `${currentUser.uid}_${authorId}`; if (followBusy.has(key)) return; followBusy.add(key); followBtn.disabled = true;
             try {
               const fRef = doc(db, "follows", key), fSnap = await getDoc(fRef);
               if (fSnap.exists()) {
-                await deleteDoc(fRef); followingSet.delete(authorId); followBtn.classList.remove("following"); followBtn.textContent = "ফলো";
+                await deleteDoc(fRef); followingSet.delete(authorId); followBtn.classList.remove("following"); followBtn.textContent = "Follow";
                 try { const cSnap = await getDoc(creatorRef); const next = Math.max(0, (Number(cSnap.data()?.followersCount) || 0) - 1); await setDoc(creatorRef, { followersCount: next, updatedAt: serverTimestamp() }, { merge: true }); } catch (_) {}
               } else {
                 await setDoc(fRef, { followerId: currentUser.uid, followingId: authorId, createdAt: serverTimestamp() });
-                followingSet.add(authorId); followBtn.classList.add("following"); followBtn.textContent = "ফলোয়িং";
+                followingSet.add(authorId); followBtn.classList.add("following"); followBtn.textContent = "Following";
                 try { await setDoc(creatorRef, { followersCount: increment(1), updatedAt: serverTimestamp() }, { merge: true }); } catch (_) {}
-                if (!followedCreators.has(authorId)) { followedCreators.add(authorId); await grantPoints(REWARDS.firstFollow, "নতুন ফলো"); }
+                if (!followedCreators.has(authorId)) { followedCreators.add(authorId); await grantPoints(REWARDS.firstFollow, "Follow"); }
               }
-            } catch (_) { showToast("ফলো আপডেট করা যায়নি"); } finally { followBusy.delete(key); followBtn.disabled = false; }
+            } catch (_) { showToast("Could not update"); } finally { followBusy.delete(key); followBtn.disabled = false; }
           });
         }
         metaTop.append(creatorInfo, followBtn);
 
         const soundBar = document.createElement("div"); soundBar.className = "sound-bar";
-        soundBar.textContent = `🎵 ${data.soundTitle || "Original Sound · Proximade"}`;
+        soundBar.textContent = `♪ ${data.soundTitle || "Original Sound · Proximade"}`;
         meta.append(metaTop, soundBar);
 
         card.append(stage, meta); feedEl.appendChild(card);
@@ -889,9 +1061,8 @@
       selectedFile = null; selectedDuration = 0;
       if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = ""; }
       document.getElementById("galleryVideoInput").value = "";
-      document.getElementById("fileLabelText").textContent = "📁 গ্যালারি থেকে ভিডিও বাছুন (≤50s)";
-      const box = document.getElementById("previewBox");
-      const pv = document.getElementById("previewVideo");
+      document.getElementById("fileLabelText").textContent = "Pick from Gallery (max 50s)";
+      const box = document.getElementById("previewBox"), pv = document.getElementById("previewVideo");
       pv.removeAttribute("src"); box.classList.remove("show");
     }
 
@@ -900,48 +1071,31 @@
       if (!file) return clearSelectedFile();
       try {
         const dur = await getVideoDuration(file);
-        if (dur > MAX_VIDEO_SECONDS) {
-          clearSelectedFile();
-          return showToast(`সর্বোচ্চ ${MAX_VIDEO_SECONDS} সেকেন্ডের ভিডিও আপলোড করা যাবে`);
-        }
+        if (dur > MAX_VIDEO_SECONDS) { clearSelectedFile(); return showToast(`Max ${MAX_VIDEO_SECONDS}s allowed`); }
         selectedFile = file; selectedDuration = dur;
         if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
         previewObjectUrl = URL.createObjectURL(file);
-        const pv = document.getElementById("previewVideo");
-        pv.src = previewObjectUrl;
+        document.getElementById("previewVideo").src = previewObjectUrl;
         document.getElementById("previewBox").classList.add("show");
-        document.getElementById("fileLabelText").textContent = `🎬 ${file.name.slice(0, 22)} (${Math.ceil(dur)}s)`;
-      } catch (_) {
-        clearSelectedFile();
-        showToast("ভিডিওর সময় যাচাই করা যায়নি");
-      }
+        document.getElementById("fileLabelText").textContent = `${file.name.slice(0, 22)} (${Math.ceil(dur)}s)`;
+      } catch (_) { clearSelectedFile(); showToast("Invalid video"); }
     });
 
     function uploadToCloudinary(file) {
-      if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
-        return Promise.resolve({ url: URL.createObjectURL(file), isLocalPreview: true });
-      }
+      if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) return Promise.resolve({ url: URL.createObjectURL(file), isLocalPreview: true });
       return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        const fd = new FormData();
-        fd.append("file", file);
-        fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-        fd.append("resource_type", "video");
-
-        const wrap = document.getElementById("uploadProgressWrap");
-        const fill = document.getElementById("uploadProgressFill");
+        const xhr = new XMLHttpRequest(), fd = new FormData();
+        fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET); fd.append("resource_type", "video");
+        const wrap = document.getElementById("uploadProgressWrap"), fill = document.getElementById("uploadProgressFill");
         wrap.classList.add("show"); fill.style.width = "10%";
-
-        xhr.upload.onprogress = (ev) => {
-          if (ev.lengthComputable) fill.style.width = `${Math.min(96, Math.round((ev.loaded / ev.total) * 100))}%`;
-        };
+        xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) fill.style.width = `${Math.min(96, Math.round((ev.loaded / ev.total) * 100))}%`; };
         xhr.onload = () => {
           wrap.classList.remove("show"); fill.style.width = "0%";
           if (xhr.status >= 200 && xhr.status < 300) {
             const res = JSON.parse(xhr.responseText || "{}");
             if (res.secure_url) return resolve({ url: res.secure_url, isLocalPreview: false });
           }
-          reject(new Error("Cloudinary upload failed"));
+          reject(new Error("Upload failed"));
         };
         xhr.onerror = () => { wrap.classList.remove("show"); fill.style.width = "0%"; reject(new Error("Network error")); };
         xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`);
@@ -951,47 +1105,28 @@
 
     document.getElementById("publishForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return showToast("সাইন-ইন চলছে");
-      if (!selectedFile) return showToast("আগে গ্যালারি থেকে একটি ভিডিও বাছুন");
-      if (selectedDuration > MAX_VIDEO_SECONDS) return showToast(`সর্বোচ্চ ${MAX_VIDEO_SECONDS} সেকেন্ডের ভিডিও আপলোড করা যাবে`);
-
-      const btn = document.getElementById("publishBtn");
-      const capInput = document.getElementById("videoCaptionInput");
-      const soundInput = document.getElementById("videoSoundInput");
-      btn.disabled = true; showToast("ভিডিও আপলোড হচ্ছে...");
-
+      if (!currentUser) return showToast("Signing in...");
+      if (!selectedFile) return showToast("Select a video first");
+      if (selectedDuration > MAX_VIDEO_SECONDS) return showToast(`Max ${MAX_VIDEO_SECONDS}s allowed`);
+      const btn = document.getElementById("publishBtn"), capInput = document.getElementById("videoCaptionInput"), soundInput = document.getElementById("videoSoundInput");
+      btn.disabled = true; showToast("Uploading...");
       try {
         const uploaded = await uploadToCloudinary(selectedFile);
         const payload = {
-          authorId: currentUser.uid,
-          authorHandle: currentHandle,
-          caption: capInput.value.trim(),
-          soundTitle: soundInput.value.trim() || "Original Sound · Proximade",
-          duration: Math.ceil(selectedDuration),
-          videoUrl: uploaded.url,
-          isLocalPreview: uploaded.isLocalPreview,
-          likesCount: 0, commentsCount: 0, sharesCount: 0,
-          createdAt: serverTimestamp()
+          authorId: currentUser.uid, authorHandle: currentHandle, caption: capInput.value.trim(),
+          soundTitle: soundInput.value.trim() || "Original Sound · Proximade", duration: Math.ceil(selectedDuration),
+          videoUrl: uploaded.url, isLocalPreview: uploaded.isLocalPreview, likesCount: 0, commentsCount: 0, sharesCount: 0, createdAt: serverTimestamp()
         };
-
-        if (!uploaded.isLocalPreview) {
-          await addDoc(collection(db, "videos"), payload);
-        } else {
-          allVideos = [{ id: `local_${Date.now()}`, ...payload }, ...allVideos];
-          renderFeed(); renderDiscover(document.getElementById("searchInput").value); renderProfileGrid();
-        }
-
-        await grantPoints(REWARDS.publish, "ভিডিও পাবলিশ");
+        if (!uploaded.isLocalPreview) await addDoc(collection(db, "videos"), payload);
+        else { allVideos = [{ id: `local_${Date.now()}`, ...payload }, ...allVideos]; renderFeed(); renderDiscover(document.getElementById("searchInput").value); renderProfileGrid(); }
+        await grantPoints(REWARDS.publish, "Publish");
         clearSelectedFile(); capInput.value = ""; soundInput.value = "";
-        showToast(uploaded.isLocalPreview ? "লোকাল প্রিভিউ যুক্ত হয়েছে" : "ভিডিও পাবলিশ হয়েছে");
-      } catch (_) {
-        showToast("আপলোড ব্যর্থ হয়েছে (Cloudinary Preset চেক করুন)");
-      } finally { btn.disabled = false; }
+        showToast("Published");
+      } catch (_) { showToast("Upload failed"); } finally { btn.disabled = false; }
     });
 
-    // Share Modal
     document.getElementById("closeShareModal").addEventListener("click", () => { pendingSharePayload = null; document.getElementById("shareModal").classList.remove("open"); });
-    document.querySelectorAll(".modal-option").forEach((btn) => {
+    document.querySelectorAll("#shareModal .modal-option").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const channel = btn.dataset.channel, payload = pendingSharePayload;
         document.getElementById("shareModal").classList.remove("open");
@@ -1003,22 +1138,38 @@
             try { await setDoc(doc(db, "users", currentUser.uid, "reposts", payload.vid), { videoId: payload.vid, videoUrl: payload.videoUrl, sharedAt: serverTimestamp() }, { merge: true }); } catch (_) {}
           } else if (channel === "copy") {
             await navigator.clipboard?.writeText(location.href).catch(() => {});
-            showToast("লিংক কপি হয়েছে");
+            showToast("Link copied");
           } else {
             navigator.clipboard?.writeText(location.href).catch(() => {});
-            const u = encodeURIComponent(location.href), t = encodeURIComponent("Proximade ভিডিও দেখুন");
+            const u = encodeURIComponent(location.href), t = encodeURIComponent("Watch on PROXIMADE");
             const links = { whatsapp: `https://wa.me/?text=${t}%20${u}`, facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`, messenger: `https://www.facebook.com/dialog/send?link=${u}&app_id=360691738000&redirect_uri=${u}` };
             if (links[channel]) window.open(links[channel], "_blank", "noopener,noreferrer");
           }
           try { await setDoc(engRef, { userId: currentUser.uid, shared: true, sharedChannel: channel, updatedAt: serverTimestamp() }, { merge: true }); } catch (_) {}
           try { await setDoc(doc(db, "videos", payload.vid), { sharesCount: increment(1) }, { merge: true }); payload.shareCount.textContent = Number(payload.shareCount.textContent || 0) + 1; } catch (_) {}
-          sharedSet.add(payload.vid); payload.shareBtn.textContent = "✓"; setBtnState(payload.shareBtn, true);
-          await grantPoints(REWARDS.share, "শেয়ার/রিপোস্ট");
+          sharedSet.add(payload.vid);
+          payload.shareBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`;
+          setBtnState(payload.shareBtn, true);
+          await grantPoints(REWARDS.share, "Share");
         } catch (_) { payload.shareBtn.disabled = false; } finally { shareBusy.delete(key); pendingSharePayload = null; }
       });
     });
 
-    // Navigation & Controls
+    document.getElementById("copyInviteBtn").addEventListener("click", async () => {
+      const link = document.getElementById("inviteLinkBox").value;
+      await navigator.clipboard?.writeText(link).catch(() => {});
+      showToast("Invite link copied");
+    });
+
+    document.getElementById("closeMonetizeModal").addEventListener("click", () => document.getElementById("monetizeModal").classList.remove("open"));
+    window.openMonSection = (name) => {
+      document.getElementById("monetizeModal").classList.remove("open");
+      showToast(`${name} ready`);
+    };
+    ["monCreatorFund", "monGifts", "monBrandDeals", "monPayout"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", () => openMonSection(document.getElementById(id).textContent.trim()));
+    });
+
     function switchView(viewId) {
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === viewId));
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === viewId));
@@ -1037,29 +1188,17 @@
       renderDiscover(document.getElementById("searchInput").value);
     }));
 
-    document.getElementById("langBtn").addEventListener("click", (e) => {
-      const next = e.target.textContent === "BN" ? "EN" : "BN";
-      e.target.textContent = next;
-      document.getElementById("publishBtn").textContent = next === "BN" ? "পাবলিশ" : "Publish";
-      if (!selectedFile) document.getElementById("fileLabelText").textContent = next === "BN" ? "📁 গ্যালারি থেকে ভিডিও বাছুন (≤50s)" : "📁 Pick Video (≤50s)";
-      const labels = next === "BN"
-        ? { home: "Home", discover: "Discover", inbox: "Inbox", profile: "Profile" }
-        : { home: "Home", discover: "Explore", inbox: "Activity", profile: "Me" };
-      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = labels[el.dataset.i18n] || el.textContent; });
-      showToast(next === "BN" ? "বাংলা মোড" : "English mode");
-    });
-
     document.getElementById("editProfileBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      const nextHandle = prompt("নতুন হ্যান্ডেল লিখুন (যেমন @alinur):", currentHandle);
+      const nextHandle = prompt("Handle (e.g. @alinur):", currentHandle);
       if (!nextHandle || !nextHandle.trim()) return;
       const clean = nextHandle.trim().startsWith("@") ? nextHandle.trim() : `@${nextHandle.trim()}`;
-      const nextBio = prompt("ছোট বায়ো লিখুন:", currentBio) ?? currentBio;
+      const nextBio = prompt("Bio:", currentBio) ?? currentBio;
       try {
         await setDoc(doc(db, "users", currentUser.uid), { handle: clean, bio: nextBio.trim(), updatedAt: serverTimestamp() }, { merge: true });
         currentHandle = clean; currentBio = nextBio.trim();
-        showToast("প্রোফাইল আপডেট হয়েছে");
-      } catch (_) { showToast("প্রোফাইল আপডেট করা যায়নি"); }
+        showToast("Profile updated");
+      } catch (_) { showToast("Could not update"); }
     });
 
     onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc")), async (snap) => {
@@ -1072,7 +1211,7 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (user) { currentUser = user; await ensureWelcomeAccount(user.uid); watchUser(user.uid); await loadUserEngagements(user.uid, true); }
-      else { await signInAnonymously(auth).catch(() => showToast("Auth সংযোগে সমস্যা হয়েছে")); }
+      else { await signInAnonymously(auth).catch(() => showToast("Connection error")); }
     });
   </script>
 </body>
