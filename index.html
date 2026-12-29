@@ -70,7 +70,6 @@
     .view { display: none; height: 100%; overflow-y: auto; padding-bottom: 24px; }
     .view.active { display: block; }
 
-    /* Snap Feed */
     .feed-list {
       display: flex;
       flex-direction: column;
@@ -120,7 +119,6 @@
       display: inline-flex; align-items: center; gap: 4px;
     }
 
-    /* TikTok Right Rail */
     .rail {
       position: absolute; right: 10px; bottom: 16px;
       display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 5;
@@ -171,7 +169,6 @@
     }
     .follow-btn.following { background: var(--accent); border-color: var(--accent); }
 
-    /* Publish Card */
     .publish-card {
       margin: 12px; padding: 12px; border-radius: 14px;
       background: var(--surface); border: 1px solid var(--border);
@@ -200,7 +197,6 @@
     .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .hint-text { font-size: 11px; color: var(--muted); line-height: 1.45; }
 
-    /* Profile & Invite */
     .profile-wrap { padding: 18px 14px; text-align: center; }
     .avatar {
       width: 82px; height: 82px; border-radius: 50%; margin: 0 auto 10px;
@@ -300,7 +296,6 @@
       border-radius: 12px; padding: 12px; font-size: 13px; color: var(--muted);
     }
 
-    /* TikTok Bottom Nav */
     .bottom-nav {
       height: 62px; display: grid; grid-template-columns: repeat(5, 1fr);
       align-items: center; background: #07070a; border-top: 1px solid #1d1d28;
@@ -490,7 +485,6 @@
     </nav>
   </div>
 
-  <!-- Comment Modal -->
   <div class="modal-backdrop" id="commentModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -505,7 +499,6 @@
     </div>
   </div>
 
-  <!-- Share Modal -->
   <div class="modal-backdrop" id="shareModal">
     <div class="modal-card">
       <div style="font-weight:800; font-size:15px;">Share to</div>
@@ -518,7 +511,6 @@
     </div>
   </div>
 
-  <!-- Level 10 Auto Monetization Popup -->
   <div class="modal-backdrop" id="monetizeModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -553,8 +545,8 @@
       measurementId: "G-GYDNJCXXEV"
     };
 
-    const CLOUDINARY_CLOUD_NAME = "";
-    const CLOUDINARY_UPLOAD_PRESET = "";
+    const CLOUDINARY_CLOUD_NAME = "xpwgskey";
+    const CLOUDINARY_UPLOAD_PRESET = "proximade-video";
     const MAX_VIDEO_SECONDS = 50;
 
     const LEVEL_TARGETS = [100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200];
