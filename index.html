@@ -1074,23 +1074,39 @@
     });
 
     function uploadToCloudinary(file) {
-      if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) return Promise.resolve({ url: URL.createObjectURL(file), isLocalPreview: true });
+      if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
+        return Promise.resolve({ url: URL.createObjectURL(file), isLocalPreview: true });
+      }
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest(), fd = new FormData();
-        fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-        const wrap = document.getElementById("uploadProgressWrap"), fill = document.getElementById("uploadProgressFill");
-        wrap.classList.add("show"); fill.style.width = "10%";
-        xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) fill.style.width = `${Math.min(96, Math.round((ev.loaded / ev.total) * 100))}%`; };
-        xhr.onload = () => {
-          wrap.classList.remove("show"); fill.style.width = "0%";
-          if (xhr.status >= 200 && xhr.status < 300) {
-            const res = JSON.parse(xhr.responseText || "{}");
-            if (res.secure_url) return resolve({ url: res.secure_url, isLocalPreview: false });
+        fd.append("file", file);
+        fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+        const wrap = document.getElementById("uploadProgressWrap");
+        const fill = document.getElementById("uploadProgressFill");
+        wrap.classList.add("show");
+        fill.style.width = "10%";
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) {
+            fill.style.width = `${Math.min(96, Math.round((ev.loaded / ev.total) * 100))}%`;
           }
-          reject(new Error("Upload failed"));
         };
-        xhr.onerror = () => { wrap.classList.remove("show"); fill.style.width = "0%"; reject(new Error("Network error")); };
-        xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`);
+        xhr.onload = () => {
+          wrap.classList.remove("show");
+          fill.style.width = "0%";
+          let res = {};
+          try { res = JSON.parse(xhr.responseText || "{}"); } catch (_) {}
+          if (xhr.status >= 200 && xhr.status < 300 && res.secure_url) {
+            return resolve({ url: res.secure_url, isLocalPreview: false });
+          }
+          const msg = res?.error?.message || `HTTP ${xhr.status}`;
+          reject(new Error(msg));
+        };
+        xhr.onerror = () => {
+          wrap.classList.remove("show");
+          fill.style.width = "0%";
+          reject(new Error("Network error"));
+        };
+        xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`);
         xhr.send(fd);
       });
     }
@@ -1114,7 +1130,11 @@
         await grantPoints(REWARDS.publish, "Publish");
         clearSelectedFile(); capInput.value = ""; soundInput.value = "";
         showToast("Published");
-      } catch (_) { showToast("Upload failed"); } finally { btn.disabled = false; }
+      } catch (err) {
+        showToast(err?.message || "Upload failed");
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById("closeShareModal").addEventListener("click", () => { pendingSharePayload = null; document.getElementById("shareModal").classList.remove("open"); });
