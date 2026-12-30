@@ -114,36 +114,41 @@
       display: inline-flex; align-items: center; gap: 4px;
     }
 
-    /* Compact TikTok-style action rail */
+    /* TikTok-style vertical action rail */
     .rail {
-      position: absolute; right: 8px; bottom: 14px;
-      display: flex; flex-direction: column; align-items: center; gap: 7px; z-index: 5;
+      position: absolute; right: 8px; bottom: 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 11px; z-index: 5;
     }
     .rail-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .rail-btn {
-      width: 40px; height: 40px; border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(16, 16, 22, 0.65); backdrop-filter: blur(8px);
+      width: 42px; height: 42px; border-radius: 50%;
+      border: none;
+      background: transparent;
       color: #fff; cursor: pointer; display: grid; place-items: center;
-      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+      transition: transform 0.16s ease, color 0.2s ease;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
     }
-    .rail-btn svg { width: 20px; height: 20px; fill: currentColor; }
-    .rail-btn:active { transform: scale(0.9); }
+    .rail-btn svg { width: 29px; height: 29px; fill: currentColor; }
+    .rail-btn.more-btn svg { width: 24px; height: 24px; }
+    .rail-btn:active { transform: scale(0.88); }
     .rail-btn.like-btn.active, .rail-btn.like-btn[aria-pressed="true"] {
-      color: var(--accent); border-color: var(--accent); background: rgba(254, 44, 85, 0.2);
+      color: var(--accent);
     }
     .rail-btn.save-btn.active, .rail-btn.save-btn[aria-pressed="true"] {
-      color: var(--gold); border-color: var(--gold); background: rgba(245, 185, 66, 0.2);
+      color: var(--gold);
     }
     .rail-btn.share-btn.active, .rail-btn.share-btn[aria-pressed="true"] {
-      color: var(--cyan); border-color: var(--cyan); background: rgba(37, 244, 238, 0.18);
+      color: var(--cyan);
     }
-    .rail-count { font-size: 10px; color: #fff; text-align: center; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+    .rail-count {
+      font-size: 11px; color: #fff; text-align: center; font-weight: 800;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
+    }
     .disc {
-      width: 34px; height: 34px; border-radius: 50%; margin-top: 2px;
+      width: 38px; height: 38px; border-radius: 50%; margin-top: 2px;
       background: radial-gradient(circle, #14161c 24%, #2c313d 48%, #090a0d 75%);
-      border: 2px solid rgba(255, 255, 255, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
       animation: spin 6s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -165,9 +170,7 @@
     }
     .follow-btn.following { background: var(--accent); border-color: var(--accent); }
 
-    .publish-card {
-      display: flex; flex-direction: column; gap: 9px;
-    }
+    .publish-card { display: flex; flex-direction: column; gap: 9px; }
     .publish-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .file-label {
       flex: 1; min-width: 170px; padding: 10px 12px; border-radius: 10px;
@@ -324,8 +327,13 @@
       display: flex; flex-direction: column; gap: 10px; max-height: 85dvh; overflow-y: auto;
     }
     .modal-option {
-      padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface-2); color: #fff; text-align: left; cursor: pointer; font-size: 14px;
+      padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: #fff; text-align: left; cursor: pointer; font-size: 14px; font-weight: 600;
+    }
+    .modal-option.danger {
+      color: #ff6b86;
+      border-color: rgba(254, 44, 85, 0.45);
+      background: rgba(254, 44, 85, 0.12);
     }
     .comment-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 120px; }
     .comment-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 13px; }
@@ -492,6 +500,18 @@
     </div>
   </div>
 
+  <!-- 3-Dot Video Options Modal -->
+  <div class="modal-backdrop" id="moreModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div style="font-weight:800; font-size:15px;" id="moreModalTitle">Video Options</div>
+        <button class="pill-btn" id="closeMoreModal" type="button">Close</button>
+      </div>
+      <button class="modal-option" id="moreDownloadBtn" type="button">Download Video</button>
+      <button class="modal-option danger" id="moreDeleteBtn" type="button" style="display:none;">Delete Video</button>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="commentModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -567,7 +587,7 @@
     let currentUser = null, currentHandle = "@creator", currentBio = "Proximade Creator · Short Videos & XP";
     let feedMode = "foryou", profileTab = "videos", activeTag = "";
     let allVideos = [], followingSet = new Set(), sharedSet = new Set(), likedSet = new Set(), savedSet = new Set();
-    let commentedVideos = new Set(), activityLogs = [], pendingSharePayload = null, activeCommentVideoId = null;
+    let commentedVideos = new Set(), activityLogs = [], pendingSharePayload = null, pendingMorePayload = null, activeCommentVideoId = null;
     let unsubComments = null, unsubUserDoc = null, unsubFollows = null, engagementsLoadedForUid = null;
     let globalMuted = true, selectedFile = null, selectedDuration = 0, previewObjectUrl = "";
     let monetizationPopupShownForLv10 = false;
@@ -865,6 +885,74 @@
       } catch (_) { showToast("Could not post"); } finally { btn.disabled = false; }
     });
 
+    async function downloadVideoFile(videoUrl, vid) {
+      if (!videoUrl) return showToast("No video link");
+      showToast("Downloading...");
+      try {
+        const res = await fetch(videoUrl);
+        if (!res.ok) throw new Error("Fetch failed");
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `proximade-${vid || "video"}.mp4`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+        showToast("Download started");
+      } catch (_) {
+        const a = document.createElement("a");
+        a.href = videoUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.download = `proximade-${vid || "video"}.mp4`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast("Opened video download");
+      }
+    }
+
+    function openMoreModal(payload) {
+      pendingMorePayload = payload;
+      const isOwner = Boolean(currentUser && payload.authorId && currentUser.uid === payload.authorId && !payload.isLocalPreview);
+      document.getElementById("moreModalTitle").textContent = isOwner ? "Your Video Options" : "Video Options";
+      document.getElementById("moreDeleteBtn").style.display = isOwner ? "block" : "none";
+      document.getElementById("moreModal").classList.add("open");
+    }
+
+    document.getElementById("closeMoreModal").addEventListener("click", () => {
+      pendingMorePayload = null;
+      document.getElementById("moreModal").classList.remove("open");
+    });
+    document.getElementById("moreModal").addEventListener("click", (e) => {
+      if (e.target.id === "moreModal") {
+        pendingMorePayload = null;
+        document.getElementById("moreModal").classList.remove("open");
+      }
+    });
+    document.getElementById("moreDownloadBtn").addEventListener("click", async () => {
+      const payload = pendingMorePayload;
+      document.getElementById("moreModal").classList.remove("open");
+      pendingMorePayload = null;
+      if (!payload) return;
+      await downloadVideoFile(payload.videoUrl, payload.vid);
+    });
+    document.getElementById("moreDeleteBtn").addEventListener("click", async () => {
+      const payload = pendingMorePayload;
+      document.getElementById("moreModal").classList.remove("open");
+      pendingMorePayload = null;
+      if (!payload || !currentUser || currentUser.uid !== payload.authorId) return;
+      if (!confirm("Delete this video?")) return;
+      try {
+        await deleteDoc(doc(db, "videos", payload.vid));
+        showToast("Deleted");
+      } catch (_) {
+        showToast("Could not delete");
+      }
+    });
+
     const autoPlayObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const v = entry.target;
@@ -887,7 +975,6 @@
         const stage = document.createElement("div"); stage.className = "video-stage";
         const heartBurst = document.createElement("div"); heartBurst.className = "heart-burst"; heartBurst.textContent = "♥";
 
-        // Clean overlay: only mute toggle kept
         const topOverlay = document.createElement("div"); topOverlay.className = "top-overlay";
         const overlayActions = document.createElement("div"); overlayActions.className = "overlay-actions";
         const muteBtn = document.createElement("button"); muteBtn.className = "mini-btn"; muteBtn.type = "button"; muteBtn.textContent = globalMuted ? "🔇" : "🔊";
@@ -982,8 +1069,14 @@
         shareBtn.addEventListener("click", () => { if (!currentUser || sharedSet.has(vid)) return; pendingSharePayload = { vid, videoUrl, shareBtn, shareCount }; document.getElementById("shareModal").classList.add("open"); });
         shareSlot.append(shareBtn, shareCount);
 
+        const moreSlot = document.createElement("div"); moreSlot.className = "rail-slot";
+        const moreBtn = document.createElement("button"); moreBtn.className = "rail-btn more-btn"; moreBtn.type = "button"; moreBtn.title = "More options";
+        moreBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>`;
+        moreBtn.addEventListener("click", () => openMoreModal({ vid, authorId, videoUrl, isLocalPreview: Boolean(data.isLocalPreview) }));
+        moreSlot.append(moreBtn);
+
         const disc = document.createElement("div"); disc.className = "disc";
-        rail.append(likeSlot, commentSlot, saveSlot, shareSlot, disc);
+        rail.append(likeSlot, commentSlot, saveSlot, shareSlot, moreSlot, disc);
         stage.append(topOverlay, heartBurst, video, rail);
 
         const meta = document.createElement("div"); meta.className = "video-meta";
