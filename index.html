@@ -40,18 +40,17 @@
     }
 
     .topbar {
-      height: 54px;
+      height: 48px;
       padding: 0 12px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       background: rgba(7, 7, 10, 0.94);
       border-bottom: 1px solid #1d1d28;
       z-index: 20;
       flex-shrink: 0;
     }
-    .brand { font-weight: 900; font-size: 16px; letter-spacing: 1.4px; }
-    .feed-tabs { display: flex; gap: 14px; font-size: 14px; font-weight: 700; }
+    .feed-tabs { display: flex; gap: 22px; font-size: 15px; font-weight: 700; }
     .feed-tab {
       background: none; border: none; color: var(--muted); cursor: pointer;
       padding: 6px 2px; position: relative;
@@ -67,14 +66,14 @@
     }
 
     .views { flex: 1; overflow: hidden; position: relative; }
-    .view { display: none; height: 100%; overflow-y: auto; padding-bottom: 24px; }
+    .view { display: none; height: 100%; overflow-y: auto; padding-bottom: 16px; }
     .view.active { display: block; }
 
     .feed-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      padding: 12px;
+      gap: 10px;
+      padding: 8px;
       scroll-snap-type: y mandatory;
     }
     .video-card {
@@ -88,8 +87,8 @@
     .video-stage {
       position: relative;
       background: #000;
-      aspect-ratio: 9 / 14;
-      max-height: 68dvh;
+      aspect-ratio: 9 / 15;
+      max-height: 76dvh;
       width: 100%;
     }
     video { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -103,36 +102,33 @@
     .heart-burst.show { opacity: 1; transform: scale(1.08); }
 
     .top-overlay {
-      position: absolute; top: 10px; left: 10px; right: 10px;
-      display: flex; justify-content: space-between; align-items: center;
-      pointer-events: none; z-index: 4; gap: 6px;
-    }
-    .badge {
-      background: rgba(7, 7, 10, 0.78); border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--gold);
+      position: absolute; top: 10px; right: 10px;
+      display: flex; justify-content: flex-end; align-items: center;
+      pointer-events: none; z-index: 4;
     }
     .overlay-actions { display: flex; gap: 6px; pointer-events: auto; }
     .mini-btn {
-      background: rgba(7, 7, 10, 0.82); color: #fff;
-      border: 1px solid var(--border); border-radius: 999px;
-      padding: 6px 9px; font-size: 11px; cursor: pointer; font-weight: 700;
+      background: rgba(7, 7, 10, 0.72); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px;
+      padding: 6px 9px; font-size: 12px; cursor: pointer; font-weight: 700;
       display: inline-flex; align-items: center; gap: 4px;
     }
 
+    /* Compact TikTok-style action rail */
     .rail {
-      position: absolute; right: 10px; bottom: 16px;
-      display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 5;
+      position: absolute; right: 8px; bottom: 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 7px; z-index: 5;
     }
-    .rail-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .rail-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .rail-btn {
-      width: 46px; height: 46px; border-radius: 50%;
+      width: 40px; height: 40px; border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(16, 16, 22, 0.84); backdrop-filter: blur(10px);
+      background: rgba(16, 16, 22, 0.65); backdrop-filter: blur(8px);
       color: #fff; cursor: pointer; display: grid; place-items: center;
       transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
-      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
     }
-    .rail-btn svg { width: 24px; height: 24px; fill: currentColor; }
+    .rail-btn svg { width: 20px; height: 20px; fill: currentColor; }
     .rail-btn:active { transform: scale(0.9); }
     .rail-btn.like-btn.active, .rail-btn.like-btn[aria-pressed="true"] {
       color: var(--accent); border-color: var(--accent); background: rgba(254, 44, 85, 0.2);
@@ -143,35 +139,33 @@
     .rail-btn.share-btn.active, .rail-btn.share-btn[aria-pressed="true"] {
       color: var(--cyan); border-color: var(--cyan); background: rgba(37, 244, 238, 0.18);
     }
-    .rail-count { font-size: 11px; color: #fff; text-align: center; font-weight: 800; }
+    .rail-count { font-size: 10px; color: #fff; text-align: center; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
     .disc {
-      width: 40px; height: 40px; border-radius: 50%; margin-top: 2px;
+      width: 34px; height: 34px; border-radius: 50%; margin-top: 2px;
       background: radial-gradient(circle, #14161c 24%, #2c313d 48%, #090a0d 75%);
       border: 2px solid rgba(255, 255, 255, 0.25);
       animation: spin 6s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .video-meta { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .video-meta { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
     .meta-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .creator-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .creator-handle { font-weight: 800; font-size: 14px; }
     .video-caption { font-size: 12px; color: var(--muted); word-break: break-word; }
     .sound-bar {
       font-size: 11px; color: #e4e4ef; background: var(--surface-2);
-      border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px;
+      border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .follow-btn {
-      padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      padding: 7px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
       border: 1px solid var(--border); background: var(--surface-2); color: #fff; cursor: pointer;
       white-space: nowrap;
     }
     .follow-btn.following { background: var(--accent); border-color: var(--accent); }
 
     .publish-card {
-      margin: 12px; padding: 12px; border-radius: 14px;
-      background: var(--surface); border: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 9px;
     }
     .publish-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -252,6 +246,11 @@
     }
     .mon-item:disabled { opacity: 0.55; cursor: not-allowed; }
 
+    .badge {
+      background: rgba(7, 7, 10, 0.78); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--gold);
+    }
+
     .invite-card {
       background: linear-gradient(145deg, rgba(254, 44, 85, 0.14), rgba(18, 18, 24, 0.96));
       border: 1px solid rgba(254, 44, 85, 0.35);
@@ -297,7 +296,7 @@
     }
 
     .bottom-nav {
-      height: 62px; display: grid; grid-template-columns: repeat(5, 1fr);
+      height: 60px; display: grid; grid-template-columns: repeat(5, 1fr);
       align-items: center; background: #07070a; border-top: 1px solid #1d1d28;
       flex-shrink: 0; z-index: 20;
     }
@@ -322,7 +321,7 @@
     .modal-card {
       width: 100%; max-width: 460px; background: var(--surface);
       border: 1px solid var(--border); border-radius: 18px; padding: 16px;
-      display: flex; flex-direction: column; gap: 10px; max-height: 80dvh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 10px; max-height: 85dvh; overflow-y: auto;
     }
     .modal-option {
       padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
@@ -350,34 +349,14 @@
 <body>
   <div class="app">
     <header class="topbar">
-      <div class="brand">PROXIMADE</div>
       <div class="feed-tabs">
         <button class="feed-tab" id="tabFollowing" type="button">Following</button>
         <button class="feed-tab active" id="tabForYou" type="button">For You</button>
       </div>
-      <button class="pill-btn" id="lvlTopBadge" type="button">LV.1</button>
     </header>
 
     <main class="views">
       <section class="view active" id="viewHome">
-        <form class="publish-card" id="publishForm">
-          <div class="publish-row">
-            <label class="file-label" for="galleryVideoInput" id="fileLabelText">
-              Pick from Gallery (max 50s)
-            </label>
-            <input type="file" id="galleryVideoInput" accept="video/*" hidden />
-            <button class="primary-btn" id="publishBtn" type="submit">Publish</button>
-          </div>
-          <div class="preview-box" id="previewBox">
-            <video id="previewVideo" controls playsinline muted></video>
-          </div>
-          <div class="progress-wrap" id="uploadProgressWrap">
-            <div class="progress-fill" id="uploadProgressFill"></div>
-          </div>
-          <input type="text" id="videoCaptionInput" maxlength="160" placeholder="Add a caption or #hashtag..." />
-          <input type="text" id="videoSoundInput" maxlength="90" placeholder="Sound title (e.g. Original Sound)..." />
-          <div class="hint-text">Short vertical clips up to 50 seconds.</div>
-        </form>
         <div class="feed-list" id="feed"></div>
       </section>
 
@@ -483,6 +462,34 @@
         <span>Profile</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Upload Modal (Opens when clicking +) -->
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div style="font-weight:800; font-size:15px;">Upload Video</div>
+        <button class="pill-btn" id="closeUploadModal" type="button">Close</button>
+      </div>
+      <form class="publish-card" id="publishForm">
+        <div class="publish-row">
+          <label class="file-label" for="galleryVideoInput" id="fileLabelText">
+            Pick from Gallery (max 50s)
+          </label>
+          <input type="file" id="galleryVideoInput" accept="video/*" hidden />
+          <button class="primary-btn" id="publishBtn" type="submit">Publish</button>
+        </div>
+        <div class="preview-box" id="previewBox">
+          <video id="previewVideo" controls playsinline muted></video>
+        </div>
+        <div class="progress-wrap" id="uploadProgressWrap">
+          <div class="progress-fill" id="uploadProgressFill"></div>
+        </div>
+        <input type="text" id="videoCaptionInput" maxlength="160" placeholder="Add a caption or #hashtag..." />
+        <input type="text" id="videoSoundInput" maxlength="90" placeholder="Sound title (e.g. Original Sound)..." />
+        <div class="hint-text">Short vertical clips up to 50 seconds.</div>
+      </form>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="commentModal">
@@ -632,7 +639,6 @@
       const levelPointsText = document.getElementById("levelPointsText");
       const ladder = document.getElementById("levelLadder");
 
-      document.getElementById("lvlTopBadge").textContent = `LV.${lv}`;
       if (levelPointsText) levelPointsText.textContent = `${safePoints} XP`;
       document.getElementById("joinedFriendsCount").textContent = invitedCount;
       document.getElementById("inviteBonusTotal").textContent = `${invitedCount * REWARDS.referralJoin} PTS`;
@@ -881,10 +887,8 @@
         const stage = document.createElement("div"); stage.className = "video-stage";
         const heartBurst = document.createElement("div"); heartBurst.className = "heart-burst"; heartBurst.textContent = "♥";
 
+        // Clean overlay: only mute toggle kept
         const topOverlay = document.createElement("div"); topOverlay.className = "top-overlay";
-        const durLabel = data.duration ? `${Math.ceil(data.duration)}s` : "≤50s";
-        const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = `PROXIMADE · ${durLabel}`;
-
         const overlayActions = document.createElement("div"); overlayActions.className = "overlay-actions";
         const muteBtn = document.createElement("button"); muteBtn.className = "mini-btn"; muteBtn.type = "button"; muteBtn.textContent = globalMuted ? "🔇" : "🔊";
         muteBtn.addEventListener("click", () => {
@@ -892,25 +896,8 @@
           document.querySelectorAll("video").forEach((v) => { v.muted = globalMuted; });
           muteBtn.textContent = globalMuted ? "🔇" : "🔊";
         });
-
-        const reportBtn = document.createElement("button"); reportBtn.className = "mini-btn"; reportBtn.type = "button"; reportBtn.textContent = "⚑";
-        reportBtn.addEventListener("click", async () => {
-          if (!currentUser) return;
-          try { await addDoc(collection(db, "reports"), { videoId: vid, reporterId: currentUser.uid, createdAt: serverTimestamp() }); } catch (_) {}
-          pushActivity("Reported video");
-          showToast("Submitted");
-        });
-        overlayActions.append(muteBtn, reportBtn);
-
-        if (currentUser && currentUser.uid === authorId && !data.isLocalPreview) {
-          const delBtn = document.createElement("button"); delBtn.className = "mini-btn"; delBtn.type = "button"; delBtn.textContent = "✕";
-          delBtn.addEventListener("click", async () => {
-            if (!confirm("Delete this video?")) return;
-            try { await deleteDoc(doc(db, "videos", vid)); showToast("Deleted"); } catch (_) { showToast("Could not delete"); }
-          });
-          overlayActions.append(delBtn);
-        }
-        topOverlay.append(badge, overlayActions);
+        overlayActions.append(muteBtn);
+        topOverlay.append(overlayActions);
 
         const video = document.createElement("video"); video.src = videoUrl; video.controls = true; video.playsInline = true; video.loop = true; video.muted = globalMuted;
         autoPlayObserver.observe(video);
@@ -1129,12 +1116,20 @@
         else { allVideos = [{ id: `local_${Date.now()}`, ...payload }, ...allVideos]; renderFeed(); renderDiscover(document.getElementById("searchInput").value); renderProfileGrid(); }
         await grantPoints(REWARDS.publish, "Publish");
         clearSelectedFile(); capInput.value = ""; soundInput.value = "";
+        document.getElementById("uploadModal").classList.remove("open");
         showToast("Published");
       } catch (err) {
         showToast(err?.message || "Upload failed");
       } finally {
         btn.disabled = false;
       }
+    });
+
+    document.getElementById("closeUploadModal").addEventListener("click", () => {
+      document.getElementById("uploadModal").classList.remove("open");
+    });
+    document.getElementById("uploadModal").addEventListener("click", (e) => {
+      if (e.target.id === "uploadModal") document.getElementById("uploadModal").classList.remove("open");
     });
 
     document.getElementById("closeShareModal").addEventListener("click", () => { pendingSharePayload = null; document.getElementById("shareModal").classList.remove("open"); });
@@ -1189,7 +1184,9 @@
       if (viewId === "viewDiscover") renderDiscover(document.getElementById("searchInput").value);
     }
     document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
-    document.getElementById("quickPublishBtn").addEventListener("click", () => { switchView("viewHome"); document.getElementById("galleryVideoInput").click(); });
+    document.getElementById("quickPublishBtn").addEventListener("click", () => {
+      document.getElementById("uploadModal").classList.add("open");
+    });
     document.getElementById("tabForYou").addEventListener("click", () => { feedMode = "foryou"; document.getElementById("tabForYou").classList.add("active"); document.getElementById("tabFollowing").classList.remove("active"); renderFeed(); });
     document.getElementById("tabFollowing").addEventListener("click", () => { feedMode = "following"; document.getElementById("tabFollowing").classList.add("active"); document.getElementById("tabForYou").classList.remove("active"); renderFeed(); });
     document.querySelectorAll(".p-tab").forEach((tab) => tab.addEventListener("click", () => { profileTab = tab.dataset.ptab; document.querySelectorAll(".p-tab").forEach((t) => t.classList.toggle("active", t === tab)); renderProfileGrid(); }));
