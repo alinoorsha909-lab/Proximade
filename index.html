@@ -69,27 +69,32 @@
     .view { display: none; height: 100%; overflow-y: auto; padding-bottom: 16px; }
     .view.active { display: block; }
 
+    /* Full-screen snap feed */
+    #viewHome { padding-bottom: 0; overflow-y: scroll; scroll-snap-type: y mandatory; }
     .feed-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding: 8px;
-      scroll-snap-type: y mandatory;
+      gap: 0;
+      padding: 0;
+      height: 100%;
     }
     .video-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      background: #000;
+      border: none;
+      border-radius: 0;
       overflow: hidden;
       position: relative;
       scroll-snap-align: start;
+      scroll-snap-stop: always;
+      height: calc(100dvh - 108px);
+      min-height: 100%;
+      flex-shrink: 0;
     }
     .video-stage {
       position: relative;
       background: #000;
-      aspect-ratio: 9 / 15;
-      max-height: 76dvh;
       width: 100%;
+      height: 100%;
     }
     video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -114,61 +119,83 @@
       display: inline-flex; align-items: center; gap: 4px;
     }
 
-    /* TikTok-style vertical action rail */
-    .rail {
-      position: absolute; right: 8px; bottom: 16px;
-      display: flex; flex-direction: column; align-items: center; gap: 11px; z-index: 5;
+    /* Bottom overlay: creator info + horizontal action bar */
+    .bottom-overlay {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 28px 12px 12px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.48) 62%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 5;
     }
-    .rail-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .rail-btn {
-      width: 42px; height: 42px; border-radius: 50%;
-      border: none;
-      background: transparent;
-      color: #fff; cursor: pointer; display: grid; place-items: center;
-      transition: transform 0.16s ease, color 0.2s ease;
-      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
-    }
-    .rail-btn svg { width: 29px; height: 29px; fill: currentColor; }
-    .rail-btn.more-btn svg { width: 24px; height: 24px; }
-    .rail-btn:active { transform: scale(0.88); }
-    .rail-btn.like-btn.active, .rail-btn.like-btn[aria-pressed="true"] {
-      color: var(--accent);
-    }
-    .rail-btn.save-btn.active, .rail-btn.save-btn[aria-pressed="true"] {
-      color: var(--gold);
-    }
-    .rail-btn.share-btn.active, .rail-btn.share-btn[aria-pressed="true"] {
-      color: var(--cyan);
-    }
-    .rail-count {
-      font-size: 11px; color: #fff; text-align: center; font-weight: 800;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
-    }
-    .disc {
-      width: 38px; height: 38px; border-radius: 50%; margin-top: 2px;
-      background: radial-gradient(circle, #14161c 24%, #2c313d 48%, #090a0d 75%);
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
-      animation: spin 6s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .video-meta { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
     .meta-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .creator-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .creator-handle { font-weight: 800; font-size: 14px; }
-    .video-caption { font-size: 12px; color: var(--muted); word-break: break-word; }
+    .creator-handle { font-weight: 800; font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+    .video-caption { font-size: 12px; color: #e6e6f0; word-break: break-word; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
     .sound-bar {
-      font-size: 11px; color: #e4e4ef; background: var(--surface-2);
-      border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px;
+      font-size: 11px; color: #f0f0f8; background: rgba(18, 18, 24, 0.65);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 5px 8px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .follow-btn {
       padding: 7px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
-      border: 1px solid var(--border); background: var(--surface-2); color: #fff; cursor: pointer;
+      border: 1px solid var(--border); background: rgba(27, 27, 36, 0.85); color: #fff; cursor: pointer;
       white-space: nowrap;
     }
     .follow-btn.following { background: var(--accent); border-color: var(--accent); }
+
+    /* Horizontal action row at the bottom */
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      gap: 4px;
+      padding-top: 2px;
+    }
+    .action-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .action-btn {
+      height: 38px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(18, 18, 24, 0.55);
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.16s ease, color 0.2s ease, background 0.2s ease;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+    }
+    .action-btn svg { width: 22px; height: 22px; fill: currentColor; flex-shrink: 0; }
+    .action-btn:active { transform: scale(0.92); }
+    .action-btn.like-btn.active, .action-btn.like-btn[aria-pressed="true"] {
+      color: var(--accent);
+      background: rgba(254, 44, 85, 0.18);
+    }
+    .action-btn.save-btn.active, .action-btn.save-btn[aria-pressed="true"] {
+      color: var(--gold);
+      background: rgba(245, 185, 66, 0.18);
+    }
+    .action-btn.share-btn.active, .action-btn.share-btn[aria-pressed="true"] {
+      color: var(--cyan);
+      background: rgba(37, 244, 238, 0.18);
+    }
+    .action-count {
+      font-size: 12px;
+      color: #fff;
+      font-weight: 800;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
 
     .publish-card { display: flex; flex-direction: column; gap: 9px; }
     .publish-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -967,7 +994,7 @@
       autoPlayObserver.disconnect();
       feedEl.innerHTML = "";
       const list = feedMode === "following" ? allVideos.filter((v) => followingSet.has(v.authorId)) : allVideos;
-      if (!list.length) { feedEl.innerHTML = `<div class="box-card">${feedMode === "following" ? "Not following any creators yet." : "No videos yet."}</div>`; return; }
+      if (!list.length) { feedEl.innerHTML = `<div class="box-card" style="margin:12px;">${feedMode === "following" ? "Not following any creators yet." : "No videos yet."}</div>`; return; }
 
       list.forEach((data) => {
         const vid = data.id, authorId = String(data.authorId || ""), videoUrl = String(data.videoUrl || "");
@@ -986,17 +1013,20 @@
         overlayActions.append(muteBtn);
         topOverlay.append(overlayActions);
 
-        const video = document.createElement("video"); video.src = videoUrl; video.controls = true; video.playsInline = true; video.loop = true; video.muted = globalMuted;
+        const video = document.createElement("video"); video.src = videoUrl; video.playsInline = true; video.loop = true; video.muted = globalMuted;
         autoPlayObserver.observe(video);
 
         let lastTap = 0;
         stage.addEventListener("click", (e) => {
-          if (e.target.closest("button, video")) return;
+          if (e.target.closest("button, video, .bottom-overlay")) return;
           const now = Date.now();
           if (now - lastTap < 320) {
             heartBurst.classList.add("show");
             setTimeout(() => heartBurst.classList.remove("show"), 450);
             if (!likedSet.has(vid)) likeBtn.click();
+          } else {
+            if (video.paused) video.play().catch(() => {});
+            else video.pause();
           }
           lastTap = now;
         });
@@ -1014,72 +1044,8 @@
           } catch (_) {}
         });
 
-        const rail = document.createElement("div"); rail.className = "rail";
+        const bottomOverlay = document.createElement("div"); bottomOverlay.className = "bottom-overlay";
 
-        const likeSlot = document.createElement("div"); likeSlot.className = "rail-slot";
-        const likeBtn = document.createElement("button"); likeBtn.className = "rail-btn like-btn"; likeBtn.type = "button";
-        likeBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
-        setBtnState(likeBtn, likedSet.has(vid));
-        const likeCount = document.createElement("div"); likeCount.className = "rail-count"; likeCount.textContent = Math.max(0, Number(data.likesCount) || 0);
-        likeBtn.addEventListener("click", async () => {
-          if (!currentUser || !engRef) return showToast("Signing in...");
-          const key = `${vid}_${currentUser.uid}`; if (likeBusy.has(key)) return; likeBusy.add(key); likeBtn.disabled = true;
-          try {
-            const videoRef = doc(db, "videos", vid), snap = await getDoc(engRef), isLiked = snap.exists() && snap.data().liked === true;
-            if (isLiked) {
-              await setDoc(engRef, { userId: currentUser.uid, liked: false, updatedAt: serverTimestamp() }, { merge: true });
-              likedSet.delete(vid); setBtnState(likeBtn, false);
-              try { const vSnap = await getDoc(videoRef); const next = Math.max(0, (Number(vSnap.data()?.likesCount) || 0) - 1); await setDoc(videoRef, { likesCount: next }, { merge: true }); likeCount.textContent = next; } catch (_) {}
-            } else {
-              await setDoc(engRef, { userId: currentUser.uid, liked: true, updatedAt: serverTimestamp() }, { merge: true });
-              likedSet.add(vid); setBtnState(likeBtn, true);
-              try { await setDoc(videoRef, { likesCount: increment(1) }, { merge: true }); likeCount.textContent = Number(likeCount.textContent || 0) + 1; } catch (_) {}
-              pushActivity("Liked video");
-            }
-          } catch (_) { showToast("Could not update"); } finally { likeBusy.delete(key); likeBtn.disabled = false; }
-        });
-        likeSlot.append(likeBtn, likeCount);
-
-        const commentSlot = document.createElement("div"); commentSlot.className = "rail-slot";
-        const commentBtn = document.createElement("button"); commentBtn.className = "rail-btn"; commentBtn.type = "button";
-        commentBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>`;
-        commentBtn.addEventListener("click", () => openCommentModal(vid));
-        const commentCount = document.createElement("div"); commentCount.className = "rail-count"; commentCount.textContent = Math.max(0, Number(data.commentsCount) || 0);
-        commentSlot.append(commentBtn, commentCount);
-
-        const saveSlot = document.createElement("div"); saveSlot.className = "rail-slot";
-        const saveBtn = document.createElement("button"); saveBtn.className = "rail-btn save-btn"; saveBtn.type = "button";
-        saveBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>`;
-        setBtnState(saveBtn, savedSet.has(vid));
-        saveBtn.addEventListener("click", async () => {
-          if (!currentUser || !engRef) return;
-          const next = !savedSet.has(vid);
-          try { await setDoc(engRef, { userId: currentUser.uid, saved: next, updatedAt: serverTimestamp() }, { merge: true }); if (next) savedSet.add(vid); else savedSet.delete(vid); setBtnState(saveBtn, next); showToast(next ? "Saved" : "Removed"); } catch (_) {}
-        });
-        saveSlot.append(saveBtn);
-
-        const shareSlot = document.createElement("div"); shareSlot.className = "rail-slot";
-        const isShared = sharedSet.has(vid);
-        const shareBtn = document.createElement("button"); shareBtn.className = "rail-btn share-btn"; shareBtn.type = "button";
-        shareBtn.innerHTML = isShared
-          ? `<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`
-          : `<svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>`;
-        shareBtn.disabled = isShared; setBtnState(shareBtn, isShared);
-        const shareCount = document.createElement("div"); shareCount.className = "rail-count"; shareCount.textContent = Math.max(0, Number(data.sharesCount) || 0);
-        shareBtn.addEventListener("click", () => { if (!currentUser || sharedSet.has(vid)) return; pendingSharePayload = { vid, videoUrl, shareBtn, shareCount }; document.getElementById("shareModal").classList.add("open"); });
-        shareSlot.append(shareBtn, shareCount);
-
-        const moreSlot = document.createElement("div"); moreSlot.className = "rail-slot";
-        const moreBtn = document.createElement("button"); moreBtn.className = "rail-btn more-btn"; moreBtn.type = "button"; moreBtn.title = "More options";
-        moreBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>`;
-        moreBtn.addEventListener("click", () => openMoreModal({ vid, authorId, videoUrl, isLocalPreview: Boolean(data.isLocalPreview) }));
-        moreSlot.append(moreBtn);
-
-        const disc = document.createElement("div"); disc.className = "disc";
-        rail.append(likeSlot, commentSlot, saveSlot, shareSlot, moreSlot, disc);
-        stage.append(topOverlay, heartBurst, video, rail);
-
-        const meta = document.createElement("div"); meta.className = "video-meta";
         const metaTop = document.createElement("div"); metaTop.className = "meta-top";
         const creatorInfo = document.createElement("div"); creatorInfo.className = "creator-info";
         const handleEl = document.createElement("div"); handleEl.className = "creator-handle"; handleEl.textContent = data.authorHandle || `@${authorId ? authorId.slice(0, 8) : "creator"}`;
@@ -1112,9 +1078,77 @@
 
         const soundBar = document.createElement("div"); soundBar.className = "sound-bar";
         soundBar.textContent = `♪ ${data.soundTitle || "Original Sound · Proximade"}`;
-        meta.append(metaTop, soundBar);
 
-        card.append(stage, meta); feedEl.appendChild(card);
+        const actionRow = document.createElement("div"); actionRow.className = "action-row";
+
+        const likeSlot = document.createElement("div"); likeSlot.className = "action-slot";
+        const likeBtn = document.createElement("button"); likeBtn.className = "action-btn like-btn"; likeBtn.type = "button";
+        const likeCount = document.createElement("span"); likeCount.className = "action-count"; likeCount.textContent = Math.max(0, Number(data.likesCount) || 0);
+        likeBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+        likeBtn.append(likeCount);
+        setBtnState(likeBtn, likedSet.has(vid));
+        likeBtn.addEventListener("click", async () => {
+          if (!currentUser || !engRef) return showToast("Signing in...");
+          const key = `${vid}_${currentUser.uid}`; if (likeBusy.has(key)) return; likeBusy.add(key); likeBtn.disabled = true;
+          try {
+            const videoRef = doc(db, "videos", vid), snap = await getDoc(engRef), isLiked = snap.exists() && snap.data().liked === true;
+            if (isLiked) {
+              await setDoc(engRef, { userId: currentUser.uid, liked: false, updatedAt: serverTimestamp() }, { merge: true });
+              likedSet.delete(vid); setBtnState(likeBtn, false);
+              try { const vSnap = await getDoc(videoRef); const next = Math.max(0, (Number(vSnap.data()?.likesCount) || 0) - 1); await setDoc(videoRef, { likesCount: next }, { merge: true }); likeCount.textContent = next; } catch (_) {}
+            } else {
+              await setDoc(engRef, { userId: currentUser.uid, liked: true, updatedAt: serverTimestamp() }, { merge: true });
+              likedSet.add(vid); setBtnState(likeBtn, true);
+              try { await setDoc(videoRef, { likesCount: increment(1) }, { merge: true }); likeCount.textContent = Number(likeCount.textContent || 0) + 1; } catch (_) {}
+              pushActivity("Liked video");
+            }
+          } catch (_) { showToast("Could not update"); } finally { likeBusy.delete(key); likeBtn.disabled = false; }
+        });
+        likeSlot.append(likeBtn);
+
+        const commentSlot = document.createElement("div"); commentSlot.className = "action-slot";
+        const commentBtn = document.createElement("button"); commentBtn.className = "action-btn"; commentBtn.type = "button";
+        const commentCount = document.createElement("span"); commentCount.className = "action-count"; commentCount.textContent = Math.max(0, Number(data.commentsCount) || 0);
+        commentBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>`;
+        commentBtn.append(commentCount);
+        commentBtn.addEventListener("click", () => openCommentModal(vid));
+        commentSlot.append(commentBtn);
+
+        const saveSlot = document.createElement("div"); saveSlot.className = "action-slot";
+        const saveBtn = document.createElement("button"); saveBtn.className = "action-btn save-btn"; saveBtn.type = "button";
+        saveBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>`;
+        setBtnState(saveBtn, savedSet.has(vid));
+        saveBtn.addEventListener("click", async () => {
+          if (!currentUser || !engRef) return;
+          const next = !savedSet.has(vid);
+          try { await setDoc(engRef, { userId: currentUser.uid, saved: next, updatedAt: serverTimestamp() }, { merge: true }); if (next) savedSet.add(vid); else savedSet.delete(vid); setBtnState(saveBtn, next); showToast(next ? "Saved" : "Removed"); } catch (_) {}
+        });
+        saveSlot.append(saveBtn);
+
+        const shareSlot = document.createElement("div"); shareSlot.className = "action-slot";
+        const isShared = sharedSet.has(vid);
+        const shareBtn = document.createElement("button"); shareBtn.className = "action-btn share-btn"; shareBtn.type = "button";
+        const shareCount = document.createElement("span"); shareCount.className = "action-count"; shareCount.textContent = Math.max(0, Number(data.sharesCount) || 0);
+        shareBtn.innerHTML = isShared
+          ? `<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`
+          : `<svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>`;
+        shareBtn.append(shareCount);
+        shareBtn.disabled = isShared; setBtnState(shareBtn, isShared);
+        shareBtn.addEventListener("click", () => { if (!currentUser || sharedSet.has(vid)) return; pendingSharePayload = { vid, videoUrl, shareBtn, shareCount }; document.getElementById("shareModal").classList.add("open"); });
+        shareSlot.append(shareBtn);
+
+        const moreSlot = document.createElement("div"); moreSlot.className = "action-slot";
+        const moreBtn = document.createElement("button"); moreBtn.className = "action-btn"; moreBtn.type = "button"; moreBtn.title = "More options";
+        moreBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>`;
+        moreBtn.addEventListener("click", () => openMoreModal({ vid, authorId, videoUrl, isLocalPreview: Boolean(data.isLocalPreview) }));
+        moreSlot.append(moreBtn);
+
+        actionRow.append(likeSlot, commentSlot, saveSlot, shareSlot, moreSlot);
+        bottomOverlay.append(metaTop, soundBar, actionRow);
+
+        stage.append(topOverlay, heartBurst, video, bottomOverlay);
+        card.append(stage);
+        feedEl.appendChild(card);
       });
     }
 
@@ -1249,6 +1283,7 @@
           try { await setDoc(doc(db, "videos", payload.vid), { sharesCount: increment(1) }, { merge: true }); payload.shareCount.textContent = Number(payload.shareCount.textContent || 0) + 1; } catch (_) {}
           sharedSet.add(payload.vid);
           payload.shareBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`;
+          payload.shareBtn.append(payload.shareCount);
           setBtnState(payload.shareBtn, true);
           await grantPoints(REWARDS.share, "Share");
         } catch (_) { payload.shareBtn.disabled = false; } finally { shareBusy.delete(key); pendingSharePayload = null; }
